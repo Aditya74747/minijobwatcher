@@ -1,0 +1,180 @@
+﻿"""Public local employer pages and company-specific feeds. No account or personal data."""
+import re
+import html
+import time
+from listings import posting
+import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
+from urllib.parse import urlsplit, urljoin
+from boards import CACHE, allowed_hosts, clean, get, read, save, exclude, role
+
+PAGES = {
+    "PULS": "https://www.puls-stuttgart.de/karriere",
+    "VELS": "https://vels-stuttgart.de/jobangebot/",
+    "Fun Sport Events": "https://fun-sport-events.de/jobs",
+    "Schülerhilfe": "https://www.schuelerhilfe.de/standorte/stuttgart-nachhilfe/jobs/",
+}
+OFFICES = {
+    "FITSEVENELEVEN": ("fitseveneleven", "40 - Club Stuttgart Feuerbach", "Grazer Str. 22", "70469"),
+    "inboundBUZZ": ("inboundbuzz", "Stuttgart", "Johannesstraße 39-45", "70176"),
+}
+FEEDS = {name:f"https://{v[0]}.jobs.personio.de/xml?language=de" for name,v in OFFICES.items()}
+
+def job(name,title,url,street,postcode,kind,posted=""):
+    return dict(source=name,employer=name,title=title,url=url,city="Stuttgart",
+                street=street,postcode=postcode,kind=kind,posted=posted)
+
+def parse_page(name,body):
+    url=PAGES[name]
+    body=re.sub(r"<(script|style|footer|noscript)\b.*?</\1>"," ",body,flags=re.I|re.S)
+    page=clean(body)
+    if name=="Schülerhilfe":
+        # A common application form serves several distinct advertised work sites.
+        for district,street,pc in re.findall(
+            r"Nachhilfe Jobs in Stuttgart-([\w-]+(?: Cannstatt)?) (.{3,55}?),\s*(70\d{3}) Stuttgart",page):
+            yield job(name,"Nachhilfe · Honorarbasis · "+district,url+"#"+pc+"-"+district.replace(" ","-"),
+                      street,pc,"Nebenjob")
+    elif name=="PULS":
+        headings=[clean(h) for h in re.findall(r"<h4\b[^>]*>(.*?)</h4>",body,re.I|re.S)]
+        for title,terms in zip(headings,headings[1:]):
+            match=re.match(r"(Servicekraft|Fitnesstrainer|Saunamitarbeiter)\b",title,re.I)
+            if not match or not re.search("Minijob|Teilzeit|Werkstudent",terms,re.I):
+                continue
+            sauna=title.lower().startswith("sauna")
+            kind="Minijob" if "minijob" in terms.lower() else "Teilzeit" if "teilzeit" in terms.lower() else "Student"
+            branches=[("Mitte","Seidenstraße 20","70174")] if sauna else [
+                ("Killesberg","Am Kochenhof 12","70192"),("Vaihingen","Schockenriedstraße 6","70565")]
+            for branch,street,pc in branches:
+                yield job(name,match[1]+" · "+branch,url+"#"+match[1]+"-"+branch,street,pc,kind)
+    elif name=="VELS" and re.search(r"Routenbau.{0,70}Minijob",page,re.I):
+        yield job(name,"Routenbau · Bouldern · Level 6",url,"Handwerkstraße 21","70565","Minijob")
+    elif name=="Fun Sport Events":
+        for block in re.split(r"<h3\b[^>]*>",body,flags=re.I)[1:]:
+            title=clean(block.split("</h3>")[0])
+            if "Lasertag" in title and re.search("Minijob|Teilzeit",clean(block),re.I):
+                kind="Minijob" if re.search("Minijob",clean(block),re.I) else "Teilzeit"
+                yield job(name,title,url,"Emerholzweg 73","70439",kind)
+
+def personio(name,body):
+    host,office,street,pc=OFFICES[name]
+    for p in ET.fromstring(body).findall("position"):
+        title=p.findtext("name") or ""
+        key=p.findtext("id") or ""
+        if p.findtext("office")!=office or not key.isdigit() or exclude.search(title):
+            continue
+        if "part-time" not in (p.findtext("schedule") or "") and not role.search(title):
+            continue
+        kind="Minijob" if "minijob" in title.lower() else "Student" if "student" in title.lower() else "Teilzeit"
+        yield job(name,title,f"https://{host}.jobs.personio.de/job/{key}",street,pc,kind,
+                  (p.findtext("createdAt") or "")[:10])
+
+SG={name:"https://"+host+".softgarden.io/de/vacancies" for name,host in {
+    "Jugendherberge BW":"jugendherberge-bw", "ONLY & SONS":"sonsgermany",
+    "chicco di caffè":"chicco-di-caffe", "Weidemann":"weidemann-gebaeudemanagement",
+}.items()}
+
+# Only the two verified postings with incomplete titles need per-ID facts.
+DETAILS={
+    ("Jugendherberge BW","68778865"):("Haußmannstraße 27","70188","Minijob"),
+    ("Weidemann","66861490"):("Böheimstraße 37","70199","Teilzeit"),
+}
+
+def job_details(body,title):
+    """Only a single local work address and an explicit flexible contract qualify."""
+    item=posting(body)
+    location=item.get("jobLocation") or {}
+    if isinstance(location,list):
+        if len(location)!=1:
+            return None
+        location=location[0]
+    addr=location.get("address") if isinstance(location,dict) else None
+    if not isinstance(addr,dict) or not re.fullmatch(r"70\d{3}",str(addr.get("postalCode",""))):
+        return None
+    if not re.fullmatch(r"Stuttgart(?:[ -][\w -]+)?",addr.get("addressLocality") or "",re.I):
+        return None
+    forms=title+" "+str(item.get("employmentType",""))+" "+clean(item.get("description") or "")
+    if re.search("mini.?job|geringfügig",forms,re.I):
+        kind="Minijob"
+    elif re.search("werkstudent|studentische aushilfe",forms,re.I):
+        kind="Student"
+    elif re.search("aushilfe|nebenjob",title,re.I):
+        kind="Aushilfe"
+    elif re.search("teilzeit|part[_ -]time",forms,re.I):
+        kind="Teilzeit"
+    else:
+        return None
+    return (clean(addr.get("streetAddress") or ""),str(addr["postalCode"]),kind,
+            str(item.get("validThrough") or "")[:10])
+
+def softgarden(name,body):
+    if "matchElement" not in body:
+        raise ValueError("No vacancy list found")
+    root=SG[name]
+    cache=CACHE/("worksites-"+urlsplit(root).hostname+".json")
+    stored=read(cache,{})
+    remaining=3
+    for key,row in re.findall(r'class="matchElement"\s+id="job_id_(\d+)"(.*?)(?=class="matchElement"|\Z)',body,re.S):
+        m=re.search(rf'href="([^"]*/job/{key}/[^"]*)"[^>]*>(.*?)</a>',row,re.S)
+        if not m:
+            continue
+        link=urljoin(root,html.unescape(m[1]))
+        title=clean(m[2])
+        loc=[clean(x) for x in re.findall(r'class="location-view-item">([^<]*)',row)]
+        if loc!=["Stuttgart"] or urlsplit(link).netloc!=urlsplit(root).hostname or exclude.search(title):
+            continue
+        details=DETAILS.get((name,key))
+        if not details and role.search(title):
+            kind="Minijob" if "minijob" in title.lower() else "Aushilfe" if "aushilf" in title.lower() else "Student" if "student" in title.lower() else "Teilzeit"
+            if "milaneo" in title.lower():
+                details=("Mailänder Platz 7","70173",kind)
+            elif "stuttgart-vaihingen" in title.lower():
+                details=("Vaihingen (district)","70563",kind)
+            elif "stuttgart-weilimdorf" in title.lower():
+                details=("Weilimdorf (district)","70499",kind)
+        if not details:
+            stored_item=stored.get(key,{})
+            if stored_item.get("time",0)<time.time()-7*86400 and remaining:
+                remaining-=1
+                try:
+                    facts=job_details(get(link),title)
+                except Exception as exc:
+                    if getattr(exc.__cause__,"code",None) not in (301,302,307,308,404,410):
+                        raise
+                    facts=None
+                stored_item=stored[key]={"time":time.time(),"facts":facts}
+                save(cache,stored)
+            details=stored_item.get("facts")
+        if details:
+            item=job(name,title,link,*details[:3])
+            if len(details)>3:
+                item["expires"]=details[3]
+            yield item
+
+def refresh_family(group,offline,notify=None):
+    result=[]
+    paused=False
+    for name,url in group.items():
+        path=CACHE/("extra-"+urlsplit(url).hostname+".json")
+        rows=read(path,[])
+        status="saved" if offline else "platform paused, saved"
+        if not (offline or paused):
+            try:
+                parse=personio if name in FEEDS else softgarden if name in SG else parse_page
+                rows=list(parse(name,get(url)))
+                save(path,rows)
+                status="checked"
+            except Exception as exc:
+                status="saved only · "+str(exc)[:90]
+                paused=True
+        if notify and status=="checked":
+            notify(rows)
+        result.append((name,rows,f"{name} · {len(rows)} {status}"))
+    return result
+
+def extra_rows(offline=False,notify=None):
+    families=[{n:u} for n,u in PAGES.items()]+[FEEDS,SG]
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        return [row for result in pool.map(lambda g:refresh_family(g,offline,notify),families) for row in result]
+
+allowed_hosts.update(urlsplit(u).hostname for u in {**PAGES,**FEEDS,**SG}.values())
+

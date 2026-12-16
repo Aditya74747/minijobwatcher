@@ -1,0 +1,49 @@
+﻿import unittest
+from unittest.mock import patch
+from cloud import deliver, publish, seal, unseal
+from tracker import digest
+
+
+def job(i):
+    return dict(url=f"https://example.org/jobs/{i}", kind="Minijob", title="Kasse",
+                source="Test", postcode="70173", city="Stuttgart")
+
+
+class CloudTests(unittest.TestCase):
+    def test_failure_and_retry(self):
+        seen = {digest(job(0)["url"])}
+        with patch("cloud.publish", side_effect=[True, False]) as send:
+            self.assertEqual(deliver([job(0), job(1), job(2)], seen, send), (1, False))
+            self.assertEqual(send.call_count, 2)
+        self.assertEqual(deliver([job(0), job(1), job(2)], seen, lambda *a: True), (1, True))
+        self.assertEqual(deliver([job(2)], seen, self.fail), (0, True))
+
+    def test_batch_carries_every_link(self):
+        seen, sent = set(), []
+        def send(title, body, click=""):
+            self.assertLessEqual(len(body.encode()), 3600)
+            sent.append(body + click)
+            return True
+        self.assertEqual(deliver([job(i) for i in range(90)], seen, send), (90, True))
+        self.assertLess(len(sent), 10)
+        self.assertEqual("".join(sent).count("https://example.org/jobs/"), 90)
+
+    def test_encrypted_state(self):
+        from cryptography.exceptions import InvalidTag
+        key = bytes(range(32))
+        data = {"version": 1, "seen": ["example"], "cache": {}}
+        raw = seal(data, key)
+        self.assertNotIn(b"example", raw)
+        self.assertEqual(unseal(raw, key), data)
+        with self.assertRaises(InvalidTag):
+            unseal(raw, bytes(32))
+
+    def test_ntfy_confirmation(self):
+        topic = "A" * 40
+        with patch.dict("os.environ", MINI_NTFY_TOPIC=topic), patch("cloud.urllib.request.urlopen") as post:
+            response = post.return_value.__enter__.return_value
+            response.read.return_value = ('{"event":"message","topic":"'+topic+'","id":"ok"}').encode()
+            self.assertTrue(publish("Test", "Message"))
+            response.read.return_value = b'{}'
+            self.assertFalse(publish("Test", "Message"))
+

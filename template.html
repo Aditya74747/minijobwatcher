@@ -1,0 +1,70 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="x-dns-prefetch-control" content="off">
+<title>Stuttgart · Mini Jobwatcher</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f3;color:#162e31;font:16px/1.48 system-ui,sans-serif}main,.wrap{width:min(1180px,93%);margin:auto}
+header{background:#123336;color:#fff;padding:34px 0 39px}header .top{display:flex;gap:15px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:13px;color:#c5dddc}
+.logo{letter-spacing:.13em;font-weight:700;color:#a0e8c8}h1{font-size:clamp(34px,5vw,58px);letter-spacing:-.045em;line-height:1.12;margin:28px 0 8px}
+header p{color:#c5dddc;margin:8px 0 0}.metrics{display:flex;gap:clamp(20px,5vw,64px);margin-top:25px;flex-wrap:wrap}.metrics b{font-size:25px;line-height:1.1;display:block;color:#fff}.metrics span{font-size:14px;color:#c5dddc}
+section{display:grid;grid-template-columns:1.6fr 1fr 1.1fr 1.1fr 1fr 1fr;gap:12px;margin-top:25px}label{font-weight:600;font-size:13px}input,select,button{font:inherit;color:inherit;padding:10px 12px;border-radius:8px;background:white;border:1px solid #c2ceca}input,select{width:100%;min-width:0;margin-top:6px;font-weight:400;font-size:16px}button{cursor:pointer;padding:8px 14px;border-radius:24px;font-size:14px}button[aria-pressed=true]{color:white;background:#134e48;border-color:#134e48}
+nav,.line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}nav{margin:14px 0}.line{justify-content:space-between}h2{font-size:18px}article{padding:20px;background:white;border-bottom:1px solid #dce4de;display:grid;grid-template-columns:1.75fr 1.05fr 160px;gap:20px;overflow-wrap:anywhere}
+article:first-child{border-radius:14px 14px 0 0}article:last-child{border-radius:0 0 14px 14px}
+.tag{display:inline-block;border-radius:4px;padding:2px 7px;background:#e7eee8;color:#294340;font-size:12px;font-weight:650;margin-right:6px}
+.mini{background:#fbeacb;color:#804e04}.new{background:#c8f6dd;color:#055939}h3{font-size:17px;margin:9px 0 5px}a{color:#00675e;font-weight:650;text-decoration:none}a:hover{text-decoration:underline}.place{font-size:14px;color:#425a58}small{display:block;font-size:13px;color:#526564;margin:4px 0}strong{font-size:18px}.right{align-self:center}.right select{font-size:14px}summary{cursor:pointer;font-weight:650}details{padding:14px 16px;border:1px solid #d9e1dc;border-radius:10px;font-size:14px}details p{max-width:93ch}footer{font-size:13px;margin:30px 0 60px;color:#506866}section label{min-width:0}
+:focus-visible{outline:3px solid #e39d32;outline-offset:2px}
+@media(max-width:780px){section{grid-template-columns:1fr 1fr}article{grid-template-columns:1fr;gap:12px}.right{display:flex;align-items:center;justify-content:space-between}.right select{max-width:150px}header{padding:23px 0}h1{margin:18px 0 10px}.metrics{gap:20px}}
+</style></head>
+<body><header><div class="wrap"><div class="top"><span class="logo">MINI JOBWATCHER</span><span>Stuttgart · Built {{RUN}}</span></div>
+<h1>Work near {{ORIGIN}}</h1>
+<p>Newly found jobs first, then shorter weekday trips. Maximum 120 minutes each way.</p>
+<div id="stats" class="metrics"></div></div></header>
+<main><section><label>Search<input id="q" type="search" placeholder="Company, street, postcode or job"></label>
+<label>Job type<select id="kind"><option value="">All types</option></select></label>
+<label>Type of work<select id="sector"><option value="">All work</option></select></label>
+<label>Source<select id="source"><option value="">All sources</option></select></label>
+<label>Commute<select id="mins"><option value="120">Up to 2 hours</option><option value="30">Up to 30 min</option><option value="45">Up to 45 min</option><option value="60">Up to 1 hour</option><option value="90">Up to 90 min</option></select></label>
+<label>My list<select id="status"><option value="">All open</option><option>Saved</option><option>Applied</option><option>Hidden</option></select></label></section>
+<nav><button id="walk" aria-pressed="false">Walkable</button><button id="geo" aria-pressed="false">Mapped locations only</button><button id="fresh" aria-pressed="false">Newly found</button><button id="reset">Reset</button></nav>
+<p><a href="Platforms.html">Browse local job platforms and manual searches ↗</a></p>
+<p><small>New means first shown here, regardless of posting date. A role offered at several workplaces can have a card for each location. The application page may be shared.</small></p>
+<details><summary>How the commute was checked</summary>
+<p>VVS scheduled trips from {{ORIGIN}} at 08:00 and back by 20:00 on {{DAYS}}. The examples use the slowest estimate in each direction across those five dates. The first and last steps near home follow mapped footpaths, including access to nearby transit platforms. The tracker uses 4 km/h and allows three extra minutes for walking access. Other walking connections at the destination use a 50% detour allowance. Transfers take at least three minutes.</p>
+<p>A postcode or branch area uses a representative stop with additional time to reach the workplace. The extra allowance appears on the card. Confirm the actual address and shift, especially on weekends and late evenings. The figures are planning estimates. Disruptions and walking barriers can change them.</p>
+<p>The route link sends only the destination to Google Maps. It does not include your home address. Choose your starting point there if prompted. Your browser only contacts an outside site when you follow a link. Saved, applied and hidden choices stay in this browser when local storage is available.</p></details>
+<p id="warn" role="alert"></p><div class="line"><h2 id="count" aria-live="polite"></h2><small>Open a title to view the employer’s listing.</small></div>
+<noscript>Enable JavaScript to use this local directory.</noscript><div id="list"></div>
+<footer><details><summary>Sources and refresh status</summary><ul>{{NOTES}}</ul><p>Run Refresh.cmd to check the sources. New postings appear on the first check that verifies their location. Manual links stay visible with their check date. Confirm availability before you apply.</p></details>
+<p>Transit estimates derived from <a href="https://mobidata-bw.de/de/dataset/soll-fahrplandaten-vvs">VVS timetable data</a> · GTFS {{FEED}} · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Nearby walks calculated locally from <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> (ODbL), via <a href="https://download.bbbike.org/osm/bbbike/Stuttgart/">BBBike Stuttgart</a>.</p></footer></main>
+<script id="data" type="application/json">{{JOBS}}</script>
+<script>
+const jobs=JSON.parse(document.getElementById('data').textContent);
+const by=id=>document.getElementById(id),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/strasse\b|str\./g,'str');
+const store='{{STORE}}',modes=['Open','Saved','Applied','Hidden'];
+let marked={};try{marked=JSON.parse(localStorage.getItem(store)||'{}')}catch{by('warn').textContent='Browser storage unavailable. Changes only last until this page closes.'}
+const stats=[['Local options',jobs.length],['Minijobs',jobs.filter(j=>j.kind==='Minijob').length],['Within 30 min',jobs.filter(j=>j.route.minutes<=30).length],['Newly found',jobs.filter(j=>j.new).length]];
+by('stats').innerHTML=stats.map(([s,n])=>'<span><b>'+n+'</b>'+s+'</span>').join('');
+for(let id of ['kind','sector','source'])for(let k of [...new Set(jobs.map(j=>j[id]))].sort())by(id).add(new Option(k,k));
+const flags=['walk','geo','fresh'],on=id=>by(id).getAttribute('aria-pressed')==='true';
+function draw(){
+ let words=fold(by('q').value.trim()).split(/\s+/),status=by('status').value;
+ let matches=jobs.filter(j=>(status?marked[j.id]===status:marked[j.id]!=='Hidden')&&['kind','sector','source'].every(id=>!by(id).value||j[id]===by(id).value)&&j.route.minutes<=Number(by('mins').value)&&(!on('geo')||['Walk','Coordinates'].includes(j.route.accuracy))&&(!on('fresh')||j.new)&&(!on('walk')||j.route.accuracy==='Walk')&&words.every(w=>fold([j.title,j.employer,j.source,j.where,j.route.station,j.kind,j.sector].join(' ')).includes(w)));
+ by('count').textContent=matches.length+' of '+jobs.length+' jobs';
+ by('list').innerHTML=matches.map(j=>{
+  let r=j.route,walk=r.accuracy==='Walk',brand=j.source==='REWE Group'||j.source==='Milaneo'?j.employer:j.source;
+  const route=walk?'Estimated walk':esc(r.routes[0].join(' → '))+' · '+esc(r.station);
+  return '<article><div><span class="tag '+(j.kind==='Minijob'?'mini':'')+'">'+esc(j.kind)+'</span>'+(j.new?'<span class="tag new">New</span>':'')+' '+esc(brand)+' · '+esc(j.sector)+'<h3><a target="_blank" rel="noopener noreferrer" href="'+esc(j.url)+'">'+esc(j.title)+' ↗</a></h3><div class="place">'+esc(j.where)+'</div><small>'+esc(j.manual?'Manual link · checked '+j.checked+' · confirm availability':j.posted?'Posted '+j.posted:'Listed by employer')+'</small></div><div><strong>~'+r.minutes+' min</strong><small>'+route+'</small><small>Out '+r.out+' min · Return '+r.back+' min</small><small>'+esc(r.accuracy)+(walk?'':' · includes '+r.allowance+' min extra')+'</small></div><div class="right"><a target="_blank" rel="noopener noreferrer" href="'+esc(j.map)+'">Check route ↗</a><select aria-label="Status for '+esc(j.title)+'" data-id="'+j.id+'">'+modes.map(v=>'<option '+((marked[j.id]||'Open')===v?'selected':'')+'>'+v+'</option>').join('')+'</select></div></article>';
+ }).join('')||'<p>No jobs match these filters. Try Reset.</p>';
+}
+by('list').onchange=e=>{if(!e.target.dataset.id)return;marked[e.target.dataset.id]=e.target.value;try{localStorage.setItem(store,JSON.stringify(marked))}catch{by('warn').textContent='Changes could not be saved in this browser.'}draw()};
+for(let id of ['q','kind','sector','source','mins','status'])by(id).oninput=draw;
+for(let id of flags)by(id).onclick=()=>{by(id).setAttribute('aria-pressed',String(!on(id)));draw()};
+by('reset').onclick=()=>{for(let id of ['q','kind','sector','source','status'])by(id).value='';by('mins').value='120';for(let id of flags)by(id).setAttribute('aria-pressed','false');draw()};draw();
+</script></body></html>
+
+

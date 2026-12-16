@@ -1,0 +1,85 @@
+﻿# Stuttgart platform register
+
+Reviewed 17 December 2026. Manual sources can show other cities, expired offers or assignments without an address. Only the dashboard applies the two-hour commute check. Confirm the address, shift and return journey before applying.
+
+## Short shifts and one-day work
+
+| Platform | Coverage or reason |
+|---|---|
+| [JOBRUF](https://www.jobruf.de/kurzfristige_beschaeftigung-stuttgart.html) | Moving, lifting, garden help, home cleaning and one-day shifts. Use its own job notifications. Its worker terms rule out automatic retrieval. |
+| [JOBRUF worker terms](https://www.jobruf.de/vermittlungsbedingungen.html) | See the personal use rule. The selected dashboard links are manual. |
+| [Zenjob](https://www.zenjob.com/de/jobs/stuttgart/) | Student shifts in catering, stock handling and shops. Review the exact location in the app. |
+| [InStaff](https://www.instaff.jobs/kurzfristige-mini-jobs/stuttgart) | Fairs, promotions, service and event assistants. The page also shows past jobs. |
+| [jobvalley](https://jobvalley.com/de-de/fuer-bewerber/) | Warehouse, restaurant, service and trade fair shifts. Some adverts describe a regional pool without a workplace. |
+| [STUDENTpartout](https://www.studentpartout.de/jobs/sp-stuttgart) | Catering, conferences, hotels and event help. Check each assignment address. |
+| [Studyheads](https://studyheads.de/) | Student assistants, reception, customer support and stocktaking. Search for Stuttgart. |
+| [Eventteam](https://www.eventteam.de/de/eventjobs/jobs-in-stuttgart) | Musical theatre, cloakroom and ushering. Check whether a concrete shift or a general application is offered. |
+| [Messe Stuttgart](https://www.messe-stuttgart.de/amb/anreise-aufenthalt/anfahrt/mit-dem-nahverkehr/) | Check the venue and entrance for exhibition work. Route estimates use Flughafen/Messe. |
+
+## Household, care and other work
+
+| Platform | Coverage or reason |
+|---|---|
+| [Haushaltsjob-Börse](https://haushaltsjob-boerse.de/) | Private household help, cleaning, errands and gardening. The exact workplace can be private. |
+| [Babysits](https://www.babysits.de/babysitting/stuttgart/) | Childcare by district. Review details privately with the family. |
+| [Betreut](https://www.betreut.de/) | Pet care, home help, tutoring and childcare. Check access requirements and the district. |
+| [Jobmensa](https://www.jobmensa.de/jobs-suchen) | Student jobs, campus work and temporary assignments. Select Stuttgart. |
+| [NebenJob](https://www.nebenjob.de/nebenjob/stuttgart) | Sales, surveys, flexible work and promotion. Confirm that the workplace is local. |
+| [CinemaxX](https://www.cinemaxx.de/karriere/jobben-im-kino) | Cinema service. Check the Stuttgart venue and available contract types. |
+| [Staatstheater Stuttgart](https://jobs.staatstheater-stuttgart.de/) | Check for front of house, holiday work and casual help. Full-time holiday roles are separate from the dashboard. |
+| [Stellenwerk](https://www.stellenwerk.de/) | Campus jobs. Previous refusal, manual use only. |
+
+## Sources excluded from automated checks
+
+| Platform | Coverage or reason |
+|---|---|
+| [Bundesagentur für Arbeit](https://www.arbeitsagentur.de/jobsuche/) | The search service rules request returned HTTP 403. Search Stuttgart manually with Minijob, Aushilfe or Teilzeit. |
+| [McDonald’s](https://jobs.mcdonalds.de/) | The sitemap returned HTTP 403. |
+| [Bäcker Lang](https://www.baecker-lang.de/) | Site rules exclude the automated reader. |
+| [SmartRecruiters](https://jobs.smartrecruiters.com/) | The rules for the public API exclude the search URL. Use the dated employer links on the dashboard for Radisson, JYSK, COS, Thalia and Breuninger. |
+| [Domino’s](https://www.dominosjobs.de/) | The rules request redirected. No automatic redirect or retry. |
+| [IKEA](https://jobs.ikea.com/de) | No branch-specific vacancy verified for the dashboard. Check the branch and shift before applying. |
+| [Wackler](https://wackler-group.softgarden.io/de/vacancies) | Cleaning work. A city name alone leaves the assigned premises uncertain. |
+| [Contipark](https://contipark-jobs.softgarden.io/de/vacancies) | Cleaning work with unknown premises or several cities. |
+| [Mayra](https://wearemayra.softgarden.io/de/vacancies) | Food preparation. No sufficiently precise workplace in the list. |
+| [BeePartment](https://beepartment.softgarden.io/de/vacancies) | Hotel work. The roles reviewed lacked a confirmed part-time option and location combination. |
+| [JD Sports](https://www.jdsports.de/) | The vacancy list redirected. No automatic redirect. |
+| [Historic ONLY & SONS link](https://sonsgermany.softgarden.io/job/68750205/AUSHILFE-M-W-D-Milaneo?jobDbPVId=290702910&l=en) | This Minijob no longer appeared in the public list. A separate part-time role is tracked. |
+| [Indeed](https://de.indeed.com/) | Manual use only. |
+| [StepStone](https://www.stepstone.de/) | Manual use only. |
+| [LinkedIn](https://www.linkedin.com/jobs/) | Manual use only. |
+| [XING](https://www.xing.com/jobs) | Manual use only. |
+| [Glassdoor](https://www.glassdoor.de/) | Manual use only. |
+
+## Other checks to keep on record
+
+| Platform | Coverage or reason |
+|---|---|
+| Workday | On hold following rate limits. No requests from this tracker. |
+| Delivery services | No verified workplace and route. A delivery territory may cross the commute boundary. |
+| Kinostar and SSE Service Stuttgart | No confirmed part-time posting with a precise workplace in the pages reviewed. |
+| Universität Stuttgart ILH | The site rules file returned 404. No automated check. |
+| SG Stern, Schöffel LOWA, peepz and Pafory | Public XML feeds returned 404 at the addresses checked. |
+| iFixit, Midea Europe, Casualfood and Merkur | No matching location and casual contract in the feeds reviewed. |
+
+## Checked by Refresh.cmd
+
+| Platform | Coverage or reason |
+|---|---|
+| [Milaneo](https://www.milaneo.com/jobs/) | Shopping centre, shops and restaurants |
+| [REWE](https://karriere.rewe.de/) | Supermarkets |
+| [PENNY](https://karriere.penny.de/) | Supermarkets |
+| [Lidl](https://jobs.lidl.de/) | Shops, cleaning and stock work |
+| [REWE Group](https://jobs.rewe-group.com/) | Retail and home improvement |
+| [ALDI SÜD](https://jobs.aldi-sued.de/) | Supermarkets |
+| [Kaufland](https://jobs.kaufland.com/) | Supermarkets |
+| [PULS](https://www.puls-stuttgart.de/karriere) | Fitness, service and sauna |
+| [VELS](https://vels-stuttgart.de/jobangebot/) | Climbing route setting |
+| [Fun Sport Events](https://fun-sport-events.de/jobs) | Laser tag and VR |
+| [Schülerhilfe](https://www.schuelerhilfe.de/standorte/stuttgart-nachhilfe/jobs/) | Paid tutoring on a fee basis |
+| [FITSEVENELEVEN](https://fitseveneleven.jobs.personio.de/) | Club and training jobs via Personio |
+| [inboundBUZZ](https://inboundbuzz.jobs.personio.de/) | Cleaning and media via Personio |
+| [Jugendherberge BW](https://jugendherberge-bw.softgarden.io/de/vacancies) | Hostel reception via softgarden |
+| [ONLY & SONS](https://sonsgermany.softgarden.io/de/vacancies) | Retail at Milaneo via softgarden |
+| [chicco di caffè](https://chicco-di-caffe.softgarden.io/de/vacancies) | Barista and café service via softgarden |
+| [Weidemann](https://weidemann-gebaeudemanagement.softgarden.io/de/vacancies) | Hospital cleaning via softgarden |

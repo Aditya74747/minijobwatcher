@@ -1,0 +1,274 @@
+﻿"""Small HTTP helpers on top of the standard library."""
+
+from __future__ import annotations
+
+import http.client
+import json
+import ssl
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from typing import Any
+
+try:
+    # Check certificates the way Windows and browsers do. Plain Python rejects some
+    # big company sites (Mercedes-Benz, Volkswagen, Allianz) whose servers omit part of their chain.
+    import truststore
+
+    truststore.inject_into_ssl()
+except ImportError:  # pragma: no cover
+    pass
+
+USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/131.0 Safari/537.36 jobwatcher/0.1"
+)
+TIMEOUT = 30
+
+
+_round_deadline: list[float | None] = [None]   # time.monotonic() after which no request is sent
+
+
+_exempt = threading.local()   # threads whose requests ignore the round deadline
+
+
+def exempt_this_thread(on: bool = True) -> None:
+    """Requests from this thread ignore the round deadline (a few job-page lookups after a check:
+    stopping them would save a new job without its location or description and lose it)."""
+    _exempt.on = on
+
+
+def set_round_deadline(when: float | None) -> None:
+    """After `when` (time.monotonic()), requests raise RoundOver instead of being sent; None: no limit."""
+    _round_deadline[0] = when
+
+
+class FetchError(Exception):
+    """A page or API could not be fetched."""
+
+
+class RoundOver(FetchError):
+    """The round's time is up: this check stops and the company goes first next round."""
+
+
+def request(
+    url: str,
+    *,
+    payload: Any = None,
+    headers: dict[str, str] | None = None,
+    timeout: float = TIMEOUT,
+) -> bytes:
+    hdrs = {
+        "User-Agent": USER_AGENT,
+        "Accept": "application/json, text/html;q=0.9, */*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+    }
+    if headers:
+        hdrs.update(headers)
+    body = None
+    if payload is not None:
+        body = json.dumps(payload).encode("utf-8")
+        hdrs.setdefault("Content-Type", "application/json")
+    for attempt in range(len(RETRY_DELAYS) + 1):
+        host = urllib.parse.urlparse(url).netloc
+        lane = _lane(host)[0]
+        with _stats_lock:
+            paused = _paused_until.get(lane, 0.0) > time.monotonic()
+        if paused:
+            raise FetchError(f"{lane} asked for a pause earlier in this run; not contacting it ({url})")
+        _wait_turn(host)
+        if (_round_deadline[0] is not None and time.monotonic() > _round_deadline[0]
+                and not getattr(_exempt, "on", False)):
+            raise RoundOver(f"round time is up; {url} is left for the next round")
+        _count(host)
+        req = urllib.request.Request(url, data=body, headers=hdrs)
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.read()
+        except urllib.error.HTTPError as e:
+            if e.code in (403, 429):
+                _count(host, refused=e.code)
+            wait = _retry_after(e)
+            if e.code == 429:
+                # "Too many requests": retrying only adds load. Leave this site alone for the rest of
+                # the run (every company on it), and let the backoff decide when to try again.
+                _pause_lane(host, max(wait or 0, 3600))
+                asked = f" (the site asks for a pause of {wait / 3600:.1f} h)" if wait and wait > MAX_RETRY_WAIT else ""
+                raise FetchError(f"HTTP 429 from {url}{asked}: not contacting {_lane(host)[0]} again in this run") from e
+            # Busy (temporary server trouble): wait a little and try again.
+            if e.code in (502, 503, 504) and attempt < len(RETRY_DELAYS):
+                time.sleep(wait or RETRY_DELAYS[attempt])
+                continue
+            hint = " (the site is limiting requests; a longer interval may help)" if e.code == 429 else ""
+            raise FetchError(f"HTTP {e.code} from {url}{hint}") from e
+        except urllib.error.URLError as e:
+            raise FetchError(f"Could not reach {url}: {e.reason}") from e
+        except TimeoutError as e:
+            raise FetchError(f"Timed out fetching {url}") from e
+        except (ConnectionError, http.client.HTTPException, ssl.SSLError, OSError) as e:
+            # The site dropped the connection mid-way (reset, closed early, broken TLS). Try once more.
+            if attempt == 0 and RETRY_DELAYS:
+                time.sleep(RETRY_DELAYS[0])
+                continue
+            raise FetchError(f"Connection to {url} failed: {e.__class__.__name__}: {e}") from e
+    raise AssertionError("unreachable")
+
+
+RETRY_DELAYS = (5.0, 20.0)
+
+# Politeness: at most one request every MIN_GAP seconds to any one site,
+# however many companies share it (e.g. all Greenhouse boards share one API host).
+MIN_GAP = 2.0
+_host_locks: dict[str, threading.Lock] = {}
+_last_request: dict[str, float] = {}
+_registry_lock = threading.Lock()
+
+
+def set_min_gap(seconds: float) -> None:
+    global MIN_GAP
+    MIN_GAP = max(0.0, seconds)
+
+
+# Platforms where many companies' sites run on the same servers and share one rate limit:
+# their requests queue in one lane, and Workday (which answers 429 quickly) gets a longer gap.
+SHARED_LANES = {
+    ".oraclecloud.com": ("oracle", None),
+    ".myworkdayjobs.com": ("workday", 5.0),
+    ".jobs.personio.de": ("personio", None),
+    ".jobs.personio.com": ("personio", None),
+    ".recruitee.com": ("recruitee", None),
+    ".softgarden.io": ("softgarden", None),
+    ".career.softgarden.de": ("softgarden", None),
+    ".dvinci-hr.com": ("dvinci", None),
+    ".dvinci-easy.com": ("dvinci", None),
+    ".onlyfy.jobs": ("onlyfy", None),
+    ".teamtailor.com": ("teamtailor", None),
+    ".app.beesite.de": ("beesite", None),
+    # Sites whose robots.txt asks for a longer gap (crawl-delay).
+    "jobs.bsh-group.de": ("jobs.bsh-group.de", 10.0),
+    "jobs.booking.com": ("jobs.booking.com", 5.0),
+    "europa.eu": ("eures", 10.0),
+    # Stellenticket: one server behind about 20 university job portals; parallel requests to
+    # several of them earned HTTP 429 on 2026-12-15. One lane, 5 s apart.
+    "stellenticket.de": ("stellenticket", 5.0),
+    "dresden-concept-jobs.de": ("stellenticket", 5.0),
+    "jobs.berlin-university-alliance.de": ("stellenticket", 5.0),
+    "jobs.tu-berlin.de": ("stellenticket", 5.0),
+    "stellenticket.bht-berlin.de": ("stellenticket", 5.0),
+    "stellenticket.eah-jena.de": ("stellenticket", 5.0),
+    "stellenticket.europa-uni.de": ("stellenticket", 5.0),
+    "stellenticket.fu-berlin.de": ("stellenticket", 5.0),
+    "stellenticket.hawk.de": ("stellenticket", 5.0),
+    "stellenticket.htw-berlin.de": ("stellenticket", 5.0),
+    "stellenticket.htwk-leipzig.de": ("stellenticket", 5.0),
+    "stellenticket.hwr-berlin.de": ("stellenticket", 5.0),
+    "stellenticket.ostfalia.de": ("stellenticket", 5.0),
+    "stellenticket.th-brandenburg.de": ("stellenticket", 5.0),
+    "stellenticket.tu-berlin.de": ("stellenticket", 5.0),
+    "stellenticket.tu-braunschweig.de": ("stellenticket", 5.0),
+    "stellenticket.udk-berlin.de": ("stellenticket", 5.0),
+    "stellenticket.uni-hannover.de": ("stellenticket", 5.0),
+    "gopraktikum.hwr-berlin.de": ("stellenticket", 5.0),
+}
+
+
+def lane_of(host: str) -> tuple[str, float]:
+    """The queue a host's requests share, and the gap between them."""
+    return _lane(host)
+
+
+def _lane(host: str) -> tuple[str, float]:
+    """The queue a host's requests wait in, and the gap between them."""
+    for suffix, (lane, gap) in SHARED_LANES.items():
+        if host.endswith(suffix):
+            return lane, max(MIN_GAP, gap or 0.0)
+    return host, MIN_GAP
+
+
+_stats_lock = threading.Lock()
+_requests: dict[str, int] = {}
+_refusals: dict[str, dict[int, int]] = {}
+
+
+def stats() -> tuple[dict[str, int], dict[str, dict[int, int]]]:
+    """Requests sent per lane (site) so far, and refusals (HTTP 403/429) per lane."""
+    with _stats_lock:
+        return dict(_requests), {k: dict(v) for k, v in _refusals.items()}
+
+
+def reset_stats() -> None:
+    with _stats_lock:
+        _requests.clear()
+        _refusals.clear()
+        _paused_until.clear()
+
+
+def _count(host: str, refused: int | None = None) -> None:
+    lane = _lane(host)[0]
+    with _stats_lock:
+        if refused is None:
+            _requests[lane] = _requests.get(lane, 0) + 1
+        else:
+            per = _refusals.setdefault(lane, {})
+            per[refused] = per.get(refused, 0) + 1
+
+
+def _wait_turn(host: str) -> None:
+    lane, gap = _lane(host)
+    with _registry_lock:
+        lock = _host_locks.setdefault(lane, threading.Lock())
+    with lock:  # held while waiting, so requests in one lane go strictly one after another
+        wait = _last_request.get(lane, 0.0) + gap - time.monotonic()
+        if wait > 0:
+            time.sleep(wait)
+        # A previous request can receive a 429 while other workers wait in this lane.
+        # Recheck before granting a turn, without advancing the clock for skipped requests.
+        with _stats_lock:
+            if _paused_until.get(lane, 0.0) > time.monotonic():
+                raise FetchError(f"{lane} asked for a pause earlier in this run; not contacting {host}")
+        _last_request[lane] = time.monotonic()
+
+
+MAX_RETRY_WAIT = 60.0   # longer requested pauses are honoured by not asking again in this run
+_paused_until: dict[str, float] = {}
+
+
+def _retry_after(e: urllib.error.HTTPError) -> float | None:
+    value = e.headers.get("Retry-After") if e.headers else None
+    try:
+        return max(1.0, float(value)) if value else None
+    except ValueError:
+        return None
+
+
+def _pause_lane(host: str, seconds: float) -> None:
+    with _stats_lock:
+        _paused_until[_lane(host)[0]] = time.monotonic() + seconds
+
+
+def paused_sites() -> list[str]:
+    now = time.monotonic()
+    with _stats_lock:
+        return sorted(lane for lane, until in _paused_until.items() if until > now)
+
+
+def get_json(url: str, **kw: Any) -> Any:
+    return _decode_json(request(url, **kw), url)
+
+
+def post_json(url: str, payload: Any, **kw: Any) -> Any:
+    return _decode_json(request(url, payload=payload, **kw), url)
+
+
+def get_text(url: str, **kw: Any) -> str:
+    return request(url, **kw).decode("utf-8", errors="replace")
+
+
+def _decode_json(raw: bytes, url: str) -> Any:
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError as e:
+        raise FetchError(f"{url} did not return JSON") from e
+

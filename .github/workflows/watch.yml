@@ -1,0 +1,70 @@
+﻿name: Stuttgart mini jobs
+
+on:
+  schedule:
+    - cron: '11,26,41,56 * * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Run a test notification or a live job check
+        type: choice
+        options: [test, check]
+        default: test
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  TZ: Europe/Berlin
+  PYTHONDONTWRITEBYTECODE: '1'
+
+jobs:
+  test:
+    if: github.ref == 'refs/heads/main' && inputs.mode == 'test'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Send one test to the mini tracker topic
+        env:
+          MINI_NTFY_TOPIC: ${{ secrets.MINI_NTFY_TOPIC }}
+        run: /usr/bin/python3 cloud.py test
+
+  watch:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.mode == 'check')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    concurrency:
+      group: mini-watch
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check dependencies and prepare the weekly public timetable key
+        id: week
+        run: |
+          /usr/bin/python3 -c "from cryptography.hazmat.primitives.ciphers.aead import AESGCM"
+          echo "key=vvs-$(date +%G-%V)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: vvs
+        with:
+          path: vvs.zip
+          key: ${{ steps.week.outputs.key }}
+      - name: Download public VVS timetable
+        if: steps.vvs.outputs.cache-hit != 'true'
+        run: |
+          curl --proto '=https' --proto-redir '=https' --fail --location --max-time 120 --silent --show-error https://download.vvs.de/gtfs_realtime.zip --output vvs.zip
+          unzip -tq vvs.zip
+      - name: Find local work and alert on first discovery
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          MINI_NTFY_TOPIC: ${{ secrets.MINI_NTFY_TOPIC }}
+          MINI_STATE_KEY: ${{ secrets.MINI_STATE_KEY }}
+        run: /usr/bin/python3 cloud.py check
+

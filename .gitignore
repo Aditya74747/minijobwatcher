@@ -1,0 +1,13 @@
+﻿cache/
+seen.json
+Stuttgart jobs.html
+vvs.zip
+__pycache__/
+*.tmp
+.venv/
+.env
+*.local.*
+Subscribe.html
+watch.enc
+*.key
+

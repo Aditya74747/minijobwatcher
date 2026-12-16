@@ -1,0 +1,46 @@
+﻿# Mini Jobwatcher for Stuttgart
+
+[GitHub Actions](https://github.com/Aditya74747/minijobwatcher/actions/workflows/watch.yml) checks 17 local job sources every 15 minutes and sends newly verified opportunities to a separate ntfy topic. [Setup, testing and cron instructions](CLOUD.md).
+
+On the configured PC, open **Stuttgart jobs.html** for local work. Open [Platforms.html](Platforms.html) to explore other sources by hand. [PLATFORMS.md](PLATFORMS.md) records the manual, excluded and tracked sources together.
+
+## Finding new work
+
+Double-click **Refresh.cmd** for a manual check. It opens the dashboard at the end. New matches are printed in the window and written to the dashboard while other sources are still checking. Reload an already open tab to see changes. The desktop dashboard has no scheduled task and sends no alerts of its own. This folder is independent of the other project.
+
+**Newly found** means the first time a result qualifies for the dashboard. This includes first checks, older job posts and jobs that had to wait for a workplace check. Results are sorted by this flag, then the longer estimated journey. An offline rebuild retains new badges. A subsequent live check clears the badges for previously shown results. The search, source, work category and contract filters work together. Saved, applied and hidden choices stay in this browser.
+
+As of 17 December 2026 the dashboard has 138 options, including 25 marked Minijob and 18 links selected manually. One job notice may list several workplaces. This count treats the same work at different branches as separate options. Some roles offer a choice of contracts. Check qualifications, shift times, fees and working hours with the employer. Tutoring on Honorarbasis is fee-based.
+
+## Coverage and limits
+
+- Each refresh checks 17 employer and centre sources. The initial seven are Milaneo, REWE, PENNY, Lidl, REWE Group, ALDI SÜD and Kaufland. ALDI uses the first Stuttgart page and Kaufland the first two.
+- The ten additional sources use public employer pages, Personio feeds and softgarden. PULS and Schülerhilfe cover several named locations. VELS and Fun Sport Events read specific public shift notices. Two Personio feeds require an exact local office. Four softgarden lists use a single Stuttgart location and require a confirmed branch or a suitable work address. The reader can check up to three additional local detail pages per employer when needed.
+- Up to 16 matching detail pages per original board are read in a check. Newly added links take priority over the remaining queue. Existing detail pages can be cached for seven days. This protects the sites and does not set an age cutoff for jobs. 67 Lidl links were pending at the snapshot above. Every check respects the request gap, site rules and refusal pauses.
+- Manual links have a review date. They remain until removed or an explicit deadline passes. They can close between checks. Use the source link to confirm availability. Links in the platform guide open external sites and their results are outside the commute filter.
+- No source can guarantee full coverage. The tracker requires a local workplace and both trips within the limit. The site status section shows pending checks and saved results after a source failure.
+
+## Local commute assumptions
+
+The point of departure is your home. The private file `origin.local.json` stores the mapped origin and walking distances to local platforms and nearby workplaces. Keep this file on this PC. The dashboard contains no origin coordinates. Route links send the destination to Google Maps and leave the starting point unset. The connection scan uses five upcoming weekdays, departing at 08:00 and returning by 20:00. Each direction must fit within 120 minutes on every sampled day. The calculation uses GTFS trips, dated service exceptions and explicit transfers with a minimum connection time of three minutes. It excludes destinations with insufficient timetable coverage. Direct walks use mapped distances.
+
+- **Walk** uses nearby pedestrian routes. **Coordinates** uses employer coordinates for the last leg from transit, with a 50% detour allowance. Estimated walking speed is 4 km/h with three extra minutes per walk. Street crossings, barriers and live disruptions are not modelled.
+- **Branch area** and **Postcode** use a local reference stop plus the allowance shown on the card. This is a regional estimate. Use **Mapped locations only** to exclude both kinds of approximate location.
+- Different shifts can give different times. Check early mornings, weekends, late shifts and the actual store address before applying.
+
+Local footpaths and building location derived from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL using the [Stuttgart extract from BBBike](https://download.bbbike.org/osm/bbbike/Stuttgart/) dated 12 December 2026. The routes approximate entrances and crossings. The refresh uses the saved walking distances offline.
+
+Timetable data from [VVS via MobiData BW](https://mobidata-bw.de/de/dataset/soll-fahrplandaten-vvs), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The local program filters routes, dates and stops and calculates travel estimates. The downloaded timetable covers 16 December 2026 to 18 March 2027. When a five-day check falls outside its dates, replace vvs.zip with the [latest official timetable](https://download.vvs.de/gtfs_realtime.zip). The next run rebuilds the local route cache.
+
+## Local commands
+
+Run these only inside the mini jobwatcher folder.
+
+```powershell
+python -B tracker.py --offline
+python -B -m unittest -v test_tracker
+```
+
+The offline command rebuilds the dashboard from saved data. It does not update job availability.
+
+
