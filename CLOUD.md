@@ -1,6 +1,6 @@
 ﻿# GitHub Actions and ntfy
 
-Open [Stuttgart mini jobs](https://github.com/Aditya74747/minijobwatcher/actions/workflows/watch.yml). Under **Run workflow**, keep the branch on **main** and choose a mode.
+Open [Stuttgart mini jobs](https://github.com/Aditya74747/minijobwatcher/actions/workflows/watch.yml). Under **Run workflow**, keep the branch on **main** and choose a mode. **check** is the default.
 
 - **test** publishes a single test notification. It avoids all job boards and leaves history unchanged.
 - **check** starts a real check. Only new verified jobs generate messages. A green check with zero alerts can be normal. The run summary counts matches, delivered listings and source warnings. The workflow does not push changes to the local HTML dashboard.

@@ -9,8 +9,8 @@ on:
       mode:
         description: Run a test notification or a live job check
         type: choice
-        options: [test, check]
-        default: test
+        options: [check, test]
+        default: check
         required: true
 
 permissions:
