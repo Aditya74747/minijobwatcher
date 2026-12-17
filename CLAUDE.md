@@ -4,7 +4,7 @@ Work only in this folder. The sibling `jobwatcher` project belongs to a separate
 
 Read [AGENTS.md](AGENTS.md) for project rules, [README.md](README.md) for matching and travel estimates, [CLOUD.md](CLOUD.md) for deployment, and [PLATFORMS.md](PLATFORMS.md) for source decisions. Keep this handoff current when behavior or deployment changes.
 
-Read [PROCESSING-BACKLOG.md](PROCESSING-BACKLOG.md) for quiet processing of pending job links.
+Read [PROCESSING-BACKLOG.md](PROCESSING-BACKLOG.md) for quiet processing of pending job links. Its **Later** section lists open follow-ups (scheduled runs, sources to check). Work through it and keep it current.
 
 ## What the owner wants
 
