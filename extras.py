@@ -19,6 +19,7 @@ OFFICES = {
     "inboundBUZZ": ("inboundbuzz", "Stuttgart", "Johannesstraße 39-45", "70176"),
     # Address from the posting's JobPosting data, checked 17 December 2026.
     "THOMAS SABO": ("thomassabo", "Shop Stuttgart, Marktplatz", "Marktplatz 12", "70173"),
+    "Pepco": ("pepco", "Filiale Stuttgart-Milaneo", "Mailänder Platz 7", "70173"),
 }
 FEEDS = {name:f"https://{v[0]}.jobs.personio.de/xml?language=de" for name,v in OFFICES.items()}
 
@@ -73,6 +74,7 @@ def personio(name,body):
 SG={name:"https://"+host+".softgarden.io/de/vacancies" for name,host in {
     "Jugendherberge BW":"jugendherberge-bw", "ONLY & SONS":"sonsgermany",
     "chicco di caffè":"chicco-di-caffe", "Weidemann":"weidemann-gebaeudemanagement",
+    "ONLY Stores":"onlystores", "Studierendenwerk":"studierendenwerk-stuttgart",
 }.items()}
 
 # Only the two verified postings with incomplete titles need per-ID facts.

@@ -1,6 +1,6 @@
 ﻿# Mini Jobwatcher for Stuttgart
 
-[GitHub Actions](https://github.com/Aditya74747/minijobwatcher/actions/workflows/watch.yml) checks 19 local job sources every 15 minutes and sends newly verified opportunities to a separate ntfy topic. [Setup, testing and cron instructions](CLOUD.md).
+[GitHub Actions](https://github.com/Aditya74747/minijobwatcher/actions/workflows/watch.yml) checks 22 local job sources every 15 minutes and sends newly verified opportunities to a separate ntfy topic. [Setup, testing and cron instructions](CLOUD.md).
 
 On the configured PC, open **Stuttgart jobs.html** for local work. Open [Platforms.html](Platforms.html) to explore other sources by hand. [PLATFORMS.md](PLATFORMS.md) records the manual, excluded and tracked sources together.
 
@@ -14,8 +14,8 @@ As of 17 December 2026 the dashboard has 138 options, including 25 marked Minijo
 
 ## Coverage and limits
 
-- Each refresh checks 19 employer, centre and staffing sources. The eight boards are Milaneo, REWE, PENNY, Lidl, REWE Group, ALDI SÜD, Kaufland and Studyheads. ALDI uses the first Stuttgart page and Kaufland the first two. Studyheads, a student staffing agency, is read from its public sitemap. Only adverts naming a town in the area are opened and each must state its own work postcode. Regional pool adverts ("und Umgebung") are skipped.
-- The eleven additional sources use public employer pages, Personio feeds and softgarden. PULS and Schülerhilfe cover several named locations. VELS and Fun Sport Events read specific public shift notices. Three Personio feeds require an exact local office. THOMAS SABO is limited to its Marktplatz shop. Four softgarden lists use a single Stuttgart location and require a confirmed branch or a suitable work address. The reader can check up to three additional local detail pages per employer when needed.
+- Each refresh checks 22 employer, centre and staffing sources. The eight boards are Milaneo, REWE, PENNY, Lidl, REWE Group, ALDI SÜD, Kaufland and Studyheads. ALDI uses the first Stuttgart page and Kaufland the first two. Studyheads, a student staffing agency, is read from its public sitemap. Only adverts naming a town in the area are opened and each must state its own work postcode. Regional pool adverts ("und Umgebung") are skipped.
+- The fourteen additional sources use public employer pages, Personio feeds and softgarden. PULS and Schülerhilfe cover several named locations. VELS and Fun Sport Events read specific public shift notices. Four Personio feeds require an exact local office. THOMAS SABO is limited to its Marktplatz shop and Pepco to its Milaneo store. Six softgarden lists use a single Stuttgart location and require a confirmed branch or a suitable work address. The reader can check up to three additional local detail pages per employer when needed.
 - Up to 16 matching detail pages per board are read in a check. Newly added links take priority over the remaining queue. Existing detail pages can be cached for seven days. This protects the sites and does not set an age cutoff for jobs. At the cloud snapshot, 95 Lidl, 9 REWE and 1 PENNY links were pending. Later checks continue the queue. Every check respects the request gap, site rules and refusal pauses.
 - Manual links have a review date. They remain until removed or an explicit deadline passes. They can close between checks. Use the source link to confirm availability. Links in the platform guide open external sites and their results are outside the commute filter.
 - No source can guarantee full coverage. The tracker requires a local workplace and both trips within the limit. The site status section shows pending checks and saved results after a source failure.

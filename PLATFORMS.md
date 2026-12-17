@@ -61,6 +61,9 @@ Reviewed 17 December 2026. Manual sources can show other cities, expired offers 
 | SG Stern, Schöffel LOWA, peepz, Pafory and Gepp's Food | Public XML feeds returned 404 at the addresses checked. |
 | Clinton and HAEVG | Clinton's Stuttgart Aushilfe gave no street or postcode. HAEVG listed only an open application. Reviewed 17 December 2026. |
 | Morgengold and Trademarketing Service | Flyer rounds and shelf filling across several towns. No single verified workplace. |
+| KIKO Milano | Stuttgart Gerber role gave no street or postcode in its job data. Floater roles have no fixed workplace. Reviewed 17 December 2026. |
+| JOIN (ISOPI café) and Marché (Wilhelma catering) | ISOPI at Schloßplatz 2 lists only roles marked full-time. Marché filters Stuttgart only through a protected form. Watch both by hand. |
+| Paper & Tea, Butlers, Vapiano and Messe Stuttgart | No current Stuttgart office or student role in the public feeds reviewed. |
 | iFixit, Midea Europe, Casualfood and Merkur | No matching location and casual contract in the feeds reviewed. |
 
 ## Checked by Refresh.cmd
@@ -86,3 +89,6 @@ Reviewed 17 December 2026. Manual sources can show other cities, expired offers 
 | [Weidemann](https://weidemann-gebaeudemanagement.softgarden.io/de/vacancies) | Hospital cleaning via softgarden |
 | [Studyheads](https://studyheads.de/standorte/stuttgart) | Student assistants, call centre and stocktaking. Public sitemap, each advert needs its own work postcode |
 | [THOMAS SABO](https://thomassabo.jobs.personio.de/) | Jewellery shop at Marktplatz via Personio |
+| [Pepco](https://pepco.jobs.personio.de/) | Discount store at Milaneo via Personio |
+| [ONLY Stores](https://onlystores.softgarden.io/de/vacancies) | Fashion retail at Milaneo and Königstraße via softgarden |
+| [Studierendenwerk Stuttgart](https://studierendenwerk-stuttgart.softgarden.io/de/vacancies) | Canteens and cafeterias via softgarden. Only roles with a part-time or Minijob contract and a work address qualify |

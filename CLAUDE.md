@@ -20,14 +20,15 @@ Find student-friendly Minijobs, odd jobs, one-day shifts and part-time work arou
 
 - All 17 sources had returned data. No active source was paused. The desktop snapshot had 138 options, including 25 Minijobs and 18 manual links.
 - The [first live cloud check](https://github.com/Aditya74747/minijobwatcher/actions/runs/49929901444) succeeded. ntfy received a test and a real Weidemann alert. Cloud detail checks still pending were Lidl 95, REWE 9 and PENNY 1. These are links awaiting verification.
+- **Update 17 December 2026, 02:33 Berlin time** — the manual check at 01:30 UTC (run 49951104681, commit 0163d90) succeeded. Cloud queue: REWE 0, PENNY 0, Lidl 79 pending (was 95), Studyheads 4 (blocked by the Python 3.12 robots reading, see below). No site pauses. Still no `schedule` events in the run history after the push; recheck before proposing another scheduler.
 - **First follow-up** — check the workflow history for runs whose event is `schedule`. All three runs observed at the snapshot were manual dispatches. The configured cron is `11,26,41,56 * * * *`. Automatic execution every 15 minutes remained unverified. No external trigger was configured. Check recent runs before proposing another scheduler.
 
 ## Source coverage and safe expansion
 
 - `boards.py` and `listings.py` handle Milaneo, REWE, PENNY, Lidl, REWE Group, ALDI SÜD, Kaufland and Studyheads (public sitemap; each advert must state its own work postcode, regional "und Umgebung" pools are excluded). Preserve the 16-detail-page limit per board per check and prioritize new links.
-- `extras.py` handles PULS, VELS, Fun Sport Events, Schülerhilfe, FITSEVENELEVEN, inboundBUZZ, THOMAS SABO (Marktplatz shop only), Jugendherberge BW, ONLY & SONS, chicco di caffè and Weidemann.
+- `extras.py` handles PULS, VELS, Fun Sport Events, Schülerhilfe, FITSEVENELEVEN, inboundBUZZ, THOMAS SABO (Marktplatz shop only), Pepco (Milaneo store only), Jugendherberge BW, ONLY & SONS, ONLY Stores, chicco di caffè, Weidemann and Studierendenwerk Stuttgart.
 - Keep the ten-second minimum gap per site, longer required delays, shared Personio and softgarden pacing, and refusal pauses. Never bypass blocks or probe Workday. Keep JOBRUF, the excluded SmartRecruiters search API and restricted commercial portals manual. Distinguish access refusals from missing workplace details. Update both [PLATFORMS.md](PLATFORMS.md) and [Platforms.html](Platforms.html) when coverage changes.
-- Reviewed 17 December 2026: Studyheads added. Zenjob (app-only shifts), InStaff (town only), STUDENTpartout (agency office instead of assignment site) stay manual; jobvalley met a browser check (HTTP 429) and is excluded. Check permissions and workplace precision before adding any reader. The cloud run summary labels each source as checked, queue clear, paused after a refusal, stopped early or check failed.
+- Reviewed 17 December 2026: Studyheads added. Zenjob (app-only shifts), InStaff (town only), STUDENTpartout (agency office instead of assignment site) stay manual; jobvalley met a browser check (HTTP 429) and is excluded. Check permissions and workplace precision before adding any reader. Python versions differ on robots rules: the runner's Python 3.12 reads Studyheads' `Disallow: /jobs?` as `/jobs`, so the cloud stops Studyheads before detail pages (desktop on 3.14 reads it correctly). Left strict pending an owner decision. The cloud run summary labels each source as checked, queue clear, paused after a refusal, stopped early or check failed.
 
 ## Privacy and verification
 
