@@ -137,6 +137,31 @@ def snapshot(seen):
     return {"version": 1, "seen": sorted(seen), "cache": cache}
 
 
+def warning(note):
+    return any(s in note for s in ("unavailable", "stopped:", "saved only", "platform paused"))
+
+
+def summary_line(note):
+    """Only fixed labels and counts go to public Actions logs, never error text."""
+    source = re.split(" · | [|] | listing unavailable", note)[0]
+    pending = re.search(r"(\d+) pending", note)
+    if not warning(note):
+        status = "checked"
+    elif "paused" in note:
+        status = "paused after a refusal"
+    elif "stopped:" in note:
+        status = "stopped early, error or refusal"
+    else:
+        status = "check failed"
+    if pending:
+        count = int(pending[1])
+        if count == 0 and not warning(note):
+            status += ", queue clear"
+        else:
+            status += f", {count} pending"
+    return f"{source} — {status}"
+
+
 def check():
     key = bytes.fromhex(os.environ["MINI_STATE_KEY"])
     saved = state_api()
@@ -167,18 +192,10 @@ def check():
         # Stored manual links stay in the dashboard. They have no live availability signal.
         jobs = selected([j for j in candidates if not j.get("manual")], table)
         send(jobs)
-        warnings = [n for n in notes if any(s in n for s in
-                    ("unavailable", "stopped:", "saved only", "platform paused"))]
+        warnings = [n for n in notes if warning(n)]
         report = [f"### {len(jobs)} local matches · {len(seen)-before} newly delivered",
                   f"{len(warnings)} source warnings · {len(notes)} sources", ""]
-        for note in notes:
-            # Only fixed labels and counts go to public Actions logs.
-            source = re.split(" · | [|] | listing unavailable", note)[0]
-            pending = re.search(r"(\d+) pending", note)
-            status = "check failed or paused" if note in warnings else "checked"
-            if pending:
-                status += f", {pending[1]} pending"
-            report.append(f"- {source} — {status}")
+        report += ["- " + summary_line(note) for note in notes]
         print("\n".join(report))
         Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text("\n".join(report), encoding="utf-8")
         if not delivered:

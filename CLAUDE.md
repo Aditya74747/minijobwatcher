@@ -1,0 +1,42 @@
+# Mini Jobwatcher — Claude handoff
+
+Work only in this folder. The sibling `jobwatcher` project belongs to a separate session. Leave its code, Git history, databases, credentials, ntfy topic and automation alone. Check `git status --short --branch` before editing and preserve concurrent work.
+
+Read [AGENTS.md](AGENTS.md) for project rules, [README.md](README.md) for matching and travel estimates, [CLOUD.md](CLOUD.md) for deployment, and [PLATFORMS.md](PLATFORMS.md) for source decisions. Keep this handoff current when behavior or deployment changes.
+
+Read [PROCESSING-BACKLOG.md](PROCESSING-BACKLOG.md) for quiet processing of pending job links.
+
+## What the owner wants
+
+Find student-friendly Minijobs, odd jobs, one-day shifts and part-time work around Stuttgart across all sectors. Prefer direct employer sites. Require a verified workplace and an estimated journey of at most 120 minutes **each way**. Show every first qualifying discovery immediately, including older posts and previously pending links. Respect explicit closing dates. Preserve deduplication and avoid repeat alerts.
+
+## Two independent ways to run
+
+- **Desktop** — `Refresh.cmd` checks sites and opens `Stuttgart jobs.html`. It uses the private local starting point, sends no notifications and has no scheduler. Saved, Applied and Hidden are browser-local. Preserve the existing storage key. Dated entries in `local-picks.json` are manual and stay off the cloud alert feed.
+- **Cloud** — [GitHub Actions](https://github.com/Aditya74747/minijobwatcher/actions/workflows/watch.yml) runs `cloud.py` from public `main`. The owner chose Stuttgart Hauptbahnhof (A.-Klett-Platz) with 25 extra minutes included in each direction. Keep all home-derived data on the PC. The two result sets may differ. A cloud run does not rebuild the desktop dashboard.
+- **Notifications** — `test` sends one real ntfy message. `check` contacts boards, sends new matches and updates encrypted history. Both have side effects. Use offline tests for development. Never mark a failed delivery as sent.
+
+## Last verified snapshot · 17 December 2026, 00:58 Berlin time
+
+- All 17 sources had returned data. No active source was paused. The desktop snapshot had 138 options, including 25 Minijobs and 18 manual links.
+- The [first live cloud check](https://github.com/Aditya74747/minijobwatcher/actions/runs/49929901444) succeeded. ntfy received a test and a real Weidemann alert. Cloud detail checks still pending were Lidl 95, REWE 9 and PENNY 1. These are links awaiting verification.
+- **First follow-up** — check the workflow history for runs whose event is `schedule`. All three runs observed at the snapshot were manual dispatches. The configured cron is `11,26,41,56 * * * *`. Automatic execution every 15 minutes remained unverified. No external trigger was configured. Check recent runs before proposing another scheduler.
+
+## Source coverage and safe expansion
+
+- `boards.py` and `listings.py` handle Milaneo, REWE, PENNY, Lidl, REWE Group, ALDI SÜD, Kaufland and Studyheads (public sitemap; each advert must state its own work postcode, regional "und Umgebung" pools are excluded). Preserve the 16-detail-page limit per board per check and prioritize new links.
+- `extras.py` handles PULS, VELS, Fun Sport Events, Schülerhilfe, FITSEVENELEVEN, inboundBUZZ, THOMAS SABO (Marktplatz shop only), Jugendherberge BW, ONLY & SONS, chicco di caffè and Weidemann.
+- Keep the ten-second minimum gap per site, longer required delays, shared Personio and softgarden pacing, and refusal pauses. Never bypass blocks or probe Workday. Keep JOBRUF, the excluded SmartRecruiters search API and restricted commercial portals manual. Distinguish access refusals from missing workplace details. Update both [PLATFORMS.md](PLATFORMS.md) and [Platforms.html](Platforms.html) when coverage changes.
+- Reviewed 17 December 2026: Studyheads added. Zenjob (app-only shifts), InStaff (town only), STUDENTpartout (agency office instead of assignment site) stay manual; jobvalley met a browser check (HTTP 429) and is excluded. Check permissions and workplace precision before adding any reader. The cloud run summary labels each source as checked, queue clear, paused after a refusal, stopped early or check failed.
+
+## Privacy and verification
+
+Never print, publish or commit the address, coordinates, walking data, topic, private subscription link, encryption key, `origin.local.json`, `Subscribe.html`, `cache/`, `seen.json`, `vvs.zip` or the generated dashboard. Preserve `watch.enc` on branch `state` and its key. Resetting either can lose alert history. The actual workflow is [watch.yml](.github/workflows/watch.yml).
+
+Run from this folder on the configured PC.
+
+```powershell
+python -B -m unittest -v test_tracker test_cloud
+```
+
+All 15 tests passed at deployment. For dashboard changes, `python -B tracker.py --offline` rebuilds the local HTML and updates local seen state without contacting sites. Check the filters and saved choices afterward.

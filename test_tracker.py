@@ -50,6 +50,33 @@ class LocalTests(unittest.TestCase):
         self.assertEqual(len(list(softgarden("ONLY & SONS",page))),1)
         self.assertFalse(list(softgarden("ONLY & SONS",page.replace("Stuttgart","Berlin"))))
 
+    def test_studyheads_named_workplaces_only(self):
+        import boards
+        base="https://studyheads.de/jobs/"
+        urls=[base+"stud-aushilfe-m-w-d-an-der-frischtheke-in-stuttgart/1893ea6f",
+              base+"studentenjob-in-stuttgart-und-umgebung-stuttgart/85a88be4",
+              base+"stud-aushilfe-m-w-d-kommissionieren-in-berlin/dda8101f",
+              "https://studyheads.de/standorte/stuttgart"]
+        xml="".join(f"<url><loc>{u}</loc></url>" for u in urls)
+        with patch.object(boards,"get",return_value=xml),patch.object(boards,"save"):
+            rows=boards.page_links("Studyheads",boards.sources["Studyheads"])
+        self.assertEqual([r["url"] for r in rows],urls[:1])
+        from listings import parse
+        page={"@type":"JobPosting","title":"Stud. Aushilfe (m/w/d) an der Frischtheke in Stuttgart",
+              "employmentType":["PART_TIME"],"hiringOrganization":{"name":"Studyheads"},
+              "jobLocation":{"address":{"addressLocality":"Stuttgart","postalCode":"70188"}}}
+        item=parse(rows[0],'<script type="application/ld+json">'+json.dumps(page)+'</script>')
+        self.assertEqual((item["postcode"],item["kind"],item["employer"]),("70188","Aushilfe","Studyheads"))
+        page["jobLocation"]["address"]={"addressLocality":"","postalCode":""}
+        self.assertIsNone(parse(rows[0],'<script type="application/ld+json">'+json.dumps(page)+'</script>'))
+
+    def test_thomas_sabo_store_only(self):
+        from extras import personio
+        item="<position><office>{}</office><schedule>part-time</schedule><name>Stuttgart | Sales Associate (m/w/d)</name><id>7</id></position>"
+        xml="<root>"+item.format("Shop Stuttgart, Marktplatz")+item.format("Shop Berlin, KaDeWe")+"</root>"
+        rows=list(personio("THOMAS SABO",xml))
+        self.assertEqual([(r["street"],r["postcode"],r["kind"]) for r in rows],[("Marktplatz 12","70173","Teilzeit")])
+
     def test_new_softgarden_addresses(self):
         from extras import job_details
         def details(city,contract):

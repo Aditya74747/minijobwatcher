@@ -30,6 +30,8 @@ sources = {
     "REWE Group": "https://jobs.rewe-group.com/sitemap.xml",
     "ALDI SÜD": "https://jobs.aldi-sued.de/search/?q=&locationsearch=Stuttgart",
     "Kaufland": "https://jobs.kaufland.com/search/?q=&locationsearch=Stuttgart&startrow=25",
+    # Student staffing agency. Each posting names its own work postcode.
+    "Studyheads": "https://studyheads.de/sitemap.xml",
 }
 allowed_hosts = {urlsplit(u).hostname for u in sources.values()}
 towns = ("stuttgart", "fellbach", "ludwigsburg", "kornwestheim", "waiblingen",
@@ -37,8 +39,10 @@ towns = ("stuttgart", "fellbach", "ludwigsburg", "kornwestheim", "waiblingen",
          "leinfelden-echterdingen", "ditzingen", "gerlingen",
          "boeblingen", "sindelfingen", "ostfildern", "kernen-im-remstal", "weinstadt")
 area = re.compile(r"-(?:" + "|".join(towns) + r")(?:-|[.]html)")
+# Studyheads slugs end in "-in-<town>/<uuid>".
+studyheads_area = re.compile(r"-in-(?:" + "|".join(towns) + r")(?:-|/)")
 role = re.compile(r"minijob|mini-job|aushilf|nebenjob|studentenjob|studentische|werkstudent|teilzeit|warenverr[aä]|aushilfe|geringf[uü]|ferienjob|kurzfristig|student-job|teil-zeit",re.I)
-exclude = re.compile(r"ausbildung|duales-studium|praktik|trainee|leiter|leitung|manager|studium-|fachkraft|metzger|fleischer|abiturienten|stellvertret|fachverk[aä]|techniker|spezialist|referent|berufskraftfahrer|meister|professional|senior|erzieher|pflegedienst|pflegefach|buchhalter|controller|assistenz-der|koordinator",re.I)
+exclude = re.compile(r"ausbildung|duales-studium|praktik|trainee|leiter|leitung|manager|studium-|fachkraft|metzger|fleischer|abiturienten|stellvertret|fachverk[aä]|techniker|spezialist|referent|berufskraftfahrer|meister|professional|senior|erzieher|pflegedienst|pflegefach|buchhalter|controller|assistenz-der|koordinator|und.umgebung",re.I)
 priority = re.compile(r"mini.?job|aushilf|student|nebenjob|ferienjob|geringf",re.I)
 
 def read(path, default):
@@ -146,7 +150,8 @@ def page_links(name,src):
                 continue
             u=html.unescape(match[1]).split("?")[0]
             slug=unquote(urlsplit(u).path).lower()
-            if "/jobs/" not in slug or not area.search(slug):
+            local=studyheads_area if name=="Studyheads" else area
+            if "/jobs/" not in slug or not local.search(slug):
                 continue
             mod=re.search(r"<lastmod>([\d-]+)",segment)
             links[u]=mod[1] if mod else ""

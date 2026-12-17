@@ -8,11 +8,10 @@ Reviewed 17 December 2026. Manual sources can show other cities, expired offers 
 |---|---|
 | [JOBRUF](https://www.jobruf.de/kurzfristige_beschaeftigung-stuttgart.html) | Moving, lifting, garden help, home cleaning and one-day shifts. Use its own job notifications. Its worker terms rule out automatic retrieval. |
 | [JOBRUF worker terms](https://www.jobruf.de/vermittlungsbedingungen.html) | See the personal use rule. The selected dashboard links are manual. |
-| [Zenjob](https://www.zenjob.com/de/jobs/stuttgart/) | Student shifts in catering, stock handling and shops. Review the exact location in the app. |
-| [InStaff](https://www.instaff.jobs/kurzfristige-mini-jobs/stuttgart) | Fairs, promotions, service and event assistants. The page also shows past jobs. |
-| [jobvalley](https://jobvalley.com/de-de/fuer-bewerber/) | Warehouse, restaurant, service and trade fair shifts. Some adverts describe a regional pool without a workplace. |
-| [STUDENTpartout](https://www.studentpartout.de/jobs/sp-stuttgart) | Catering, conferences, hotels and event help. Check each assignment address. |
-| [Studyheads](https://studyheads.de/) | Student assistants, reception, customer support and stocktaking. Search for Stuttgart. |
+| [Zenjob](https://www.zenjob.com/de/jobs/stuttgart/) | Student shifts in catering, stock handling and shops. The public city page lists no shifts, which are only in the app. Review the exact location there. |
+| [InStaff](https://www.instaff.jobs/kurzfristige-mini-jobs/stuttgart) | Fairs, promotions, service and event assistants. The page also shows past jobs. Job data reviewed 17 December 2026 gave a town but no postcode or street, so it stays manual. |
+| [jobvalley](https://jobvalley.com/de-de/fuer-bewerber/) | Warehouse, restaurant, service and trade fair shifts. Some adverts describe a regional pool without a workplace. The site rules request met a browser check (HTTP 429), so no automated reader. |
+| [STUDENTpartout](https://www.studentpartout.de/jobs/sp-stuttgart) | Catering, conferences, hotels and event help. Check each assignment address. The job data reviewed gave the agency office rather than the assignment site, so it stays manual. |
 | [Eventteam](https://www.eventteam.de/de/eventjobs/jobs-in-stuttgart) | Musical theatre, cloakroom and ushering. Check whether a concrete shift or a general application is offered. |
 | [Messe Stuttgart](https://www.messe-stuttgart.de/amb/anreise-aufenthalt/anfahrt/mit-dem-nahverkehr/) | Check the venue and entrance for exhibition work. Route estimates use Flughafen/Messe. |
 
@@ -59,7 +58,9 @@ Reviewed 17 December 2026. Manual sources can show other cities, expired offers 
 | Delivery services | No verified workplace and route. A delivery territory may cross the commute boundary. |
 | Kinostar and SSE Service Stuttgart | No confirmed part-time posting with a precise workplace in the pages reviewed. |
 | Universität Stuttgart ILH | The site rules file returned 404. No automated check. |
-| SG Stern, Schöffel LOWA, peepz and Pafory | Public XML feeds returned 404 at the addresses checked. |
+| SG Stern, Schöffel LOWA, peepz, Pafory and Gepp's Food | Public XML feeds returned 404 at the addresses checked. |
+| Clinton and HAEVG | Clinton's Stuttgart Aushilfe gave no street or postcode. HAEVG listed only an open application. Reviewed 17 December 2026. |
+| Morgengold and Trademarketing Service | Flyer rounds and shelf filling across several towns. No single verified workplace. |
 | iFixit, Midea Europe, Casualfood and Merkur | No matching location and casual contract in the feeds reviewed. |
 
 ## Checked by Refresh.cmd
@@ -83,3 +84,5 @@ Reviewed 17 December 2026. Manual sources can show other cities, expired offers 
 | [ONLY & SONS](https://sonsgermany.softgarden.io/de/vacancies) | Retail at Milaneo via softgarden |
 | [chicco di caffè](https://chicco-di-caffe.softgarden.io/de/vacancies) | Barista and café service via softgarden |
 | [Weidemann](https://weidemann-gebaeudemanagement.softgarden.io/de/vacancies) | Hospital cleaning via softgarden |
+| [Studyheads](https://studyheads.de/standorte/stuttgart) | Student assistants, call centre and stocktaking. Public sitemap, each advert needs its own work postcode |
+| [THOMAS SABO](https://thomassabo.jobs.personio.de/) | Jewellery shop at Marktplatz via Personio |

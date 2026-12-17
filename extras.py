@@ -17,6 +17,8 @@ PAGES = {
 OFFICES = {
     "FITSEVENELEVEN": ("fitseveneleven", "40 - Club Stuttgart Feuerbach", "Grazer Str. 22", "70469"),
     "inboundBUZZ": ("inboundbuzz", "Stuttgart", "Johannesstraße 39-45", "70176"),
+    # Address from the posting's JobPosting data, checked 17 December 2026.
+    "THOMAS SABO": ("thomassabo", "Shop Stuttgart, Marktplatz", "Marktplatz 12", "70173"),
 }
 FEEDS = {name:f"https://{v[0]}.jobs.personio.de/xml?language=de" for name,v in OFFICES.items()}
 

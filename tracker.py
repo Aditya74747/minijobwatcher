@@ -79,7 +79,8 @@ def local_rows(offline,notify=None):
         if results:
             note=results[i][1]
             if "unavailable" in note:
-                note+=" · using saved results"
+                # Keep the saved queue visible while the board is paused or failing.
+                note+=f" · using saved results · {pending} pending"
         candidates.extend(jobs)
         notes.append(note)
     for name,items,note in extra:

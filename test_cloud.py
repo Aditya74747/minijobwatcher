@@ -28,6 +28,19 @@ class CloudTests(unittest.TestCase):
         self.assertLess(len(sent), 10)
         self.assertEqual("".join(sent).count("https://example.org/jobs/"), 90)
 
+    def test_summary_separates_paused_failed_and_clear(self):
+        from cloud import summary_line
+        self.assertEqual(summary_line("Lidl | 16 local candidates | 79 pending | "),
+                         "Lidl — checked, 79 pending")
+        self.assertEqual(summary_line("PENNY | 17 local candidates | 0 pending | "),
+                         "PENNY — checked, queue clear")
+        self.assertEqual(summary_line("REWE | 15 local candidates | 9 pending | stopped: HTTP Error 403: Forbidden"),
+                         "REWE — stopped early, error or refusal, 9 pending")
+        self.assertEqual(summary_line("Lidl listing unavailable: paused until 2026-12-18 02:00 · using saved results · 95 pending"),
+                         "Lidl — paused after a refusal, 95 pending")
+        self.assertEqual(summary_line("Weidemann · 1 saved only · timed out"), "Weidemann — check failed")
+        self.assertNotIn("Forbidden", summary_line("REWE | 1 local candidates | 2 pending | stopped: Forbidden"))
+
     def test_encrypted_state(self):
         from cryptography.exceptions import InvalidTag
         key = bytes(range(32))
