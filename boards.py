@@ -43,7 +43,7 @@ area = re.compile(r"-(?:" + "|".join(towns) + r")(?:-|[.]html)")
 # Studyheads slugs end in "-in-<town>/<uuid>".
 studyheads_area = re.compile(r"-in-(?:" + "|".join(towns) + r")(?:-|/)")
 role = re.compile(r"minijob|mini-job|aushilf|nebenjob|studentenjob|studentische|werkstudent|teilzeit|warenverr[aä]|aushilfe|geringf[uü]|ferienjob|kurzfristig|student-job|teil-zeit",re.I)
-exclude = re.compile(r"ausbildung|duales-studium|praktik|trainee|leiter|leitung|manager|studium-|fachkraft|metzger|fleischer|abiturienten|stellvertret|fachverk[aä]|techniker|spezialist|referent|berufskraftfahrer|meister|professional|senior|erzieher|pflegedienst|pflegefach|buchhalter|controller|assistenz-der|koordinator|und.umgebung",re.I)
+exclude = re.compile(r"ausbildung|duales-studium|praktik|trainee|leiter|leitung|manager|studium-|fachkraft|metzger|fleischer|abiturienten|stellvertret|fachverk[aä]|techniker|spezialist|referent|berufskraftfahrer|(?<!haus)meister|professional|senior|erzieher|pflegedienst|pflegefach|buchhalter|controller|assistenz-der|koordinator|und.umgebung",re.I)
 priority = re.compile(r"mini.?job|aushilf|student|nebenjob|ferienjob|geringf",re.I)
 
 def read(path, default):

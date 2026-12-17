@@ -23,6 +23,8 @@ OFFICES = {
     # Address from the posting's JobPosting data, checked 17 December 2026.
     "THOMAS SABO": ("thomassabo", "Shop Stuttgart, Marktplatz", "Marktplatz 12", "70173"),
     "Pepco": ("pepco", "Filiale Stuttgart-Milaneo", "Mailänder Platz 7", "70173"),
+    # Store inside Breuninger, 4th floor (Westwing newsroom and store page, checked 17 December 2026).
+    "Westwing": ("westwing", "Stuttgart Store", "Marktstraße 1-3", "70173"),
 }
 FEEDS = {name:f"https://{v[0]}.jobs.personio.de/xml?language=de" for name,v in OFFICES.items()}
 
@@ -78,7 +80,7 @@ SG={name:"https://"+host+".softgarden.io/de/vacancies" for name,host in {
     "Jugendherberge BW":"jugendherberge-bw", "ONLY & SONS":"sonsgermany",
     "chicco di caffè":"chicco-di-caffe", "Weidemann":"weidemann-gebaeudemanagement",
     "ONLY Stores":"onlystores", "Studierendenwerk":"studierendenwerk-stuttgart",
-    "KIKO Milano":"kiko",
+    "KIKO Milano":"kiko", "McPaper":"mcpaper", "Hans im Glück":"hans-im-glueck-eigenbetriebe",
 }.items()}
 
 # Only the two verified postings with incomplete titles need per-ID facts.
@@ -86,6 +88,11 @@ DETAILS={
     ("Jugendherberge BW","68778865"):("Haußmannstraße 27","70188","Minijob"),
     ("Weidemann","66861490"):("Böheimstraße 37","70199","Teilzeit"),
 }
+
+# Towns around Stuttgart that the commute check can place. softgarden lists give only the town.
+AREA_TOWNS=re.compile(r"(?:Stuttgart|Fellbach|Ludwigsburg|Kornwestheim|Waiblingen|Esslingen|Remseck|Korntal"
+                      r"|Leinfelden|Echterdingen|Filderstadt|Ostfildern|Ditzingen|Gerlingen|Leonberg"
+                      r"|Böblingen|Sindelfingen|Kernen|Weinstadt|Möglingen|Asperg|Bietigheim)\b",re.I)
 
 def job_details(body,title):
     """Only a single local work address and an explicit flexible contract qualify."""
@@ -96,9 +103,10 @@ def job_details(body,title):
             return None
         location=location[0]
     addr=location.get("address") if isinstance(location,dict) else None
-    if not isinstance(addr,dict) or not re.fullmatch(r"70\d{3}",str(addr.get("postalCode",""))):
+    if not isinstance(addr,dict) or not re.fullmatch(r"7[0-3]\d{3}",str(addr.get("postalCode",""))):
         return None
-    if not re.fullmatch(r"Stuttgart(?:[ -][\w -]+)?",addr.get("addressLocality") or "",re.I):
+    town=clean(addr.get("addressLocality") or "")
+    if not AREA_TOWNS.match(town):
         return None
     forms=title+" "+str(item.get("employmentType",""))+" "+clean(item.get("description") or "")
     if re.search("mini.?job|geringfügig",forms,re.I):
@@ -112,7 +120,7 @@ def job_details(body,title):
     else:
         return None
     return (clean(addr.get("streetAddress") or ""),str(addr["postalCode"]),kind,
-            str(item.get("validThrough") or "")[:10])
+            str(item.get("validThrough") or "")[:10],town)
 
 def softgarden(name,body):
     if "matchElement" not in body:
@@ -128,7 +136,7 @@ def softgarden(name,body):
         link=urljoin(root,html.unescape(m[1]))
         title=clean(m[2])
         loc=[clean(x) for x in re.findall(r'class="location-view-item">([^<]*)',row)]
-        if loc!=["Stuttgart"] or urlsplit(link).netloc!=urlsplit(root).hostname or exclude.search(title):
+        if len(loc)!=1 or not AREA_TOWNS.match(loc[0]) or urlsplit(link).netloc!=urlsplit(root).hostname or exclude.search(title):
             continue
         details=DETAILS.get((name,key))
         if not details and role.search(title):
@@ -159,6 +167,8 @@ def softgarden(name,body):
             item=job(name,title,link,*details[:3])
             if len(details)>3:
                 item["expires"]=details[3]
+            if len(details)>4 and details[4]:
+                item["city"]=details[4]
             yield item
 
 # Newer softgarden career sites publish every job with its address in one schema.org DataFeed.
@@ -276,6 +286,111 @@ def join_page(name,body):
             yield dict(job(name,title,f"https://join.com/companies/{domain}/{item['idParam']}",street,
                            str(office["postalCode"]),kind),city=city)
 
+# Recruitee career sites publish every offer with its locations in a public JSON API.
+RECRUITEE={"60 Seconds to Napoli":"https://60secondstonapoli.recruitee.com/api/offers/"}
+
+def recruitee(name,body):
+    data=json.loads(body)
+    if not isinstance(data,dict) or "offers" not in data:
+        raise ValueError("No Recruitee offers found")
+    for offer in data["offers"]:
+        if offer.get("status") not in (None,"published") or offer.get("remote"):
+            continue
+        places=[p for p in offer.get("locations") or []
+                if p.get("country_code")=="DE" and re.fullmatch(r"7[0-3]\d{3}",str(p.get("postal_code") or ""))]
+        title=clean(str(offer.get("title") or ""))
+        url=str(offer.get("careers_url") or "")
+        # One work address only: an offer for several branches has no single workplace.
+        if len(places)!=1 or len(offer.get("locations") or [])!=1 or not url.startswith("https://") or exclude.search(title):
+            continue
+        code=str(offer.get("employment_type_code") or "")
+        forms=title+" "+code
+        kind=("Minijob" if re.search("mini.?job|geringfügig",forms,re.I) else
+              "Student" if re.search("werkstudent|student",forms,re.I) else
+              "Aushilfe" if re.search("aushilf",forms,re.I) else
+              "Teilzeit" if re.search("teilzeit|parttime|part.time",forms,re.I) else None)
+        if kind:
+            p=places[0]
+            yield dict(job(name,title,url,clean(str(p.get("street") or "")),str(p["postal_code"]),kind,
+                           str(offer.get("published_at") or "")[:10]),city=clean(str(p.get("city") or "")))
+
+# Teamtailor career sites publish an RSS feed with each job's street and postcode.
+TEAMTAILOR={"Five Guys":"https://jobs.fiveguys.de/jobs.rss"}
+
+def teamtailor(name,body):
+    ns={"tt":"https://teamtailor.com/locations"}
+    root=ET.fromstring(body)
+    if root.find("channel") is None:
+        raise ValueError("Teamtailor feed format changed")
+    for item in root.iter("item"):
+        places=item.findall("tt:locations/tt:location",ns)
+        title=clean(item.findtext("title") or "")
+        url=(item.findtext("link") or "").strip()
+        if len(places)!=1 or not url.startswith("https://") or exclude.search(title):
+            continue
+        p=places[0]
+        postcode=(p.findtext("tt:zip",default="",namespaces=ns) or "").strip()
+        if not re.fullmatch(r"7[0-3]\d{3}",postcode):
+            continue
+        forms=title+" "+clean(item.findtext("description") or "")
+        kind=("Minijob" if re.search("mini.?job|geringfügig",forms,re.I) else
+              "Aushilfe" if re.search("aushilf",forms,re.I) else
+              "Teilzeit" if re.search("teilzeit",forms,re.I) else None)
+        if kind:
+            yield dict(job(name,title,url,clean(p.findtext("tt:address",default="",namespaces=ns)),postcode,kind),
+                       city=clean(p.findtext("tt:city",default="",namespaces=ns)))
+
+# RSG Group (McFIT, JOHN REED) on rexx: about 300 jobs over up to three large list pages. The list
+# gives title and town; each local job's own page gives the studio address. Lists are read at most
+# every three hours and each studio's details are kept for a week, so few requests are made.
+RSG={"RSG Group":"https://jobs.rsggroup.com/stellenangebote.html"}
+RSG_EVERY=3*3600
+
+def rsg_list(body):
+    rows=re.findall(r'<a target="_self" href="(https://jobs\.rsggroup\.com/[^"]+-de-j\d+\.html)">(.*?)</a>\s*'
+                    r'<div id="job_teaser">(.*?)</div>.*?fa-map-marker[^>]*></i>([^<]*)<',body,re.S)
+    if "joboffer_container" not in body:
+        raise ValueError("RSG job list format changed")
+    return [(url,clean(title),clean(studio),clean(town)) for url,title,studio,town in rows]
+
+def rsg(name,saved):
+    url=RSG[name]
+    cache=CACHE/"worksites-jobs.rsggroup.com.json"
+    stored=read(cache,{})
+    if stored.get("listed",0)>time.time()-RSG_EVERY:
+        yield from saved
+        return
+    found=[]
+    for start in (0,100,200):
+        rows=rsg_list(get(url if not start else url+"?start="+str(start)))
+        found+=rows
+        if len(rows)<100:
+            break
+    remaining=6
+    facts=stored.setdefault("jobs",{})
+    for link,title,studio,town in found:
+        if not AREA_TOWNS.match(town) or exclude.search(title) or not role.search(title):
+            continue
+        known=facts.get(link,{})
+        if known.get("time",0)<time.time()-7*86400 and remaining:
+            remaining-=1
+            try:
+                details=job_details(get(link),title)
+            except Exception as exc:
+                if getattr(exc.__cause__,"code",None) not in (301,302,307,308,404,410):
+                    raise
+                details=None
+            known=facts[link]={"time":time.time(),"facts":details}
+            save(cache,stored)
+        details=known.get("facts")
+        if details:
+            item=dict(job(name,title,link,*details[:3]),employer=studio or name)
+            if len(details)>4 and details[4]:
+                item["city"]=details[4]
+            yield item
+    stored["listed"]=time.time()
+    save(cache,stored)
+
 def refresh_family(group,offline,notify=None):
     result=[]
     paused=False
@@ -285,8 +400,8 @@ def refresh_family(group,offline,notify=None):
         status="saved" if offline else "platform paused, saved"
         if not (offline or paused):
             try:
-                parse=personio if name in FEEDS else softgarden if name in SG else sg_feed if name in SGFEEDS else marche if name=="Marché" else nordsee if name in NORDSEE else join_page if name in JOIN else parse_page
-                rows=list(parse(name,get(url)))
+                parse=personio if name in FEEDS else softgarden if name in SG else sg_feed if name in SGFEEDS else marche if name=="Marché" else nordsee if name in NORDSEE else join_page if name in JOIN else recruitee if name in RECRUITEE else teamtailor if name in TEAMTAILOR else parse_page
+                rows=list(rsg(name,rows)) if name in RSG else list(parse(name,get(url)))
                 save(path,rows)
                 status="checked"
             except Exception as exc:
@@ -300,11 +415,11 @@ def refresh_family(group,offline,notify=None):
 def extra_rows(offline=False,notify=None):
     from agency import refresh_agency
     # softgarden list and feed sites share one pacing lane, so they run one after another.
-    families=[{n:u} for n,u in PAGES.items()]+[FEEDS,{**SG,**SGFEEDS},NORDSEE,JOIN]
+    families=[{n:u} for n,u in PAGES.items()]+[FEEDS,{**SG,**SGFEEDS},NORDSEE,JOIN,RECRUITEE,TEAMTAILOR,RSG]
     with ThreadPoolExecutor(max_workers=4) as pool:
         agency=pool.submit(refresh_agency,offline,notify)
         rows=[row for result in pool.map(lambda g:refresh_family(g,offline,notify),families) for row in result]
         return rows+agency.result()
 
-allowed_hosts.update(urlsplit(u).hostname for u in {**PAGES,**FEEDS,**SG,**SGFEEDS,**NORDSEE,**JOIN}.values())
+allowed_hosts.update(urlsplit(u).hostname for u in {**PAGES,**FEEDS,**SG,**SGFEEDS,**NORDSEE,**JOIN,**RECRUITEE,**TEAMTAILOR,**RSG}.values())
 

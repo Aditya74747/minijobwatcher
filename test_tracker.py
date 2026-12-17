@@ -190,6 +190,48 @@ class LocalTests(unittest.TestCase):
              patch.object(boards.time,"sleep"), patch.dict(boards.__dict__,{"allowed_hosts":{"karriere.nordsee.com"}}):
             self.assertEqual(boards.get("https://karriere.nordsee.com/de/feed"),"<feed/>")
 
+    def test_recruitee_one_local_location(self):
+        from extras import recruitee
+        def offer(code,locations,title="Servicekraft (m/w/d) Minijob"):
+            return {"title":title,"status":"published","employment_type_code":code,"remote":False,
+                    "careers_url":"https://x.recruitee.com/o/a","locations":locations,"published_at":"2026-12-07 10:00:00 UTC"}
+        stuttgart={"country_code":"DE","postal_code":"70173","street":"Karlstraße 3","city":"Stuttgart"}
+        austria={"country_code":"AT","postal_code":"7111","street":"x","city":"Parndorf"}
+        feed=json.dumps({"offers":[offer("parttime_minijob",[stuttgart]),offer("fulltime_permanent",[stuttgart],"Koch"),
+                                   offer("parttime_minijob",[austria]),offer("parttime_minijob",[stuttgart,stuttgart])]})
+        rows=list(recruitee("60 Seconds to Napoli",feed))
+        self.assertEqual([(r["street"],r["postcode"],r["kind"]) for r in rows],[("Karlstraße 3","70173","Minijob")])
+
+    def test_teamtailor_feed_address(self):
+        from extras import teamtailor
+        item=('<item><title>Restaurantmitarbeiter :in</title><link>https://jobs.fiveguys.de/jobs/1-a</link>'
+              '<description>Voll-, Teilzeit oder Aushilfe</description><tt:locations><tt:location><tt:address>{}</tt:address>'
+              '<tt:zip>{}</tt:zip><tt:city>{}</tt:city></tt:location></tt:locations></item>')
+        feed=('<rss xmlns:tt="https://teamtailor.com/locations"><channel>'+item.format("Königstraße 1","70173","Stuttgart")
+              +item.format("Potsdamer Platz 11","10785","Berlin")+'</channel></rss>')
+        rows=list(teamtailor("Five Guys",feed))
+        self.assertEqual([(r["street"],r["postcode"],r["city"],r["kind"]) for r in rows],[("Königstraße 1","70173","Stuttgart","Aushilfe")])
+
+    def test_rsg_list_rows(self):
+        from extras import rsg_list
+        row=('<div class="joboffer_container"><a target="_self" href="https://jobs.rsggroup.com/Servicekraft-Minijob-wmd-de-j8074.html">'
+             'Servicekraft Minijob (w/m/d)</a>\n<div id="job_teaser">McFIT Stuttgart-Feuerbach GmbH</div>\n</div>'
+             '<div class="joboffer_informations joboffer_box">\n<i class="fa fa-map-marker fa-fw" aria-hidden="true"></i>Stuttgart\n</div>')
+        self.assertEqual(rsg_list(row),[("https://jobs.rsggroup.com/Servicekraft-Minijob-wmd-de-j8074.html",
+                                         "Servicekraft Minijob (w/m/d)","McFIT Stuttgart-Feuerbach GmbH","Stuttgart")])
+        with self.assertRaises(ValueError):
+            rsg_list("<html></html>")
+
+    def test_softgarden_nearby_towns(self):
+        from extras import job_details
+        def details(town,pc):
+            data={"@type":"JobPosting","employmentType":"PART_TIME",
+                  "jobLocation":{"address":{"addressLocality":town,"postalCode":pc,"streetAddress":"Tilsiter Straße 15"}}}
+            return job_details('<script type="application/ld+json">'+json.dumps(data)+'</script>',"Aushilfe Verkauf Minijob")
+        self.assertEqual(details("Sindelfingen","71065"),("Tilsiter Straße 15","71065","Minijob","","Sindelfingen"))
+        self.assertIsNone(details("Berlin","71065"))
+        self.assertIsNone(details("Sindelfingen","10115"))
+
     def test_thomas_sabo_store_only(self):
         from extras import personio
         item="<position><office>{}</office><schedule>part-time</schedule><name>Stuttgart | Sales Associate (m/w/d)</name><id>7</id></position>"

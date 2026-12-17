@@ -52,6 +52,10 @@ Open items from 17 December 2026. Tick or remove each one when done. Keep the re
 - [x] **Starbucks**: stays manual. All Stuttgart jobs share one city postcode and name no contract type.
 - [x] **Maritim**: stays manual. Its rexx platform blocks scraping tools in robots.txt and filters by POST only.
 - [x] Rockit, Studitemps and UFA cinemas: no public listing with a fixed Stuttgart workplace.
+- [x] New sources 17 December 2026: RSG Group, 60 Seconds to Napoli, Westwing, McPaper, Hans im Glück and Five Guys.
+- [ ] **Aramark** (onlyfy `aramark.onlyfy.jobs`, MHP Arena stadium Aushilfe): check whether the posting is still open before adding a reader.
+- [ ] **Gepp's Food**: its Personio XML feed is off; consider reading the HTML job page for the Königsbau Passagen Aushilfe.
+- [ ] Not yet searched: dm, Rossmann, Müller, Douglas, Decathlon, TK Maxx, H&M, Zara, C&A, Primark, Action, TEDi, Depot, Snipes, Edeka, Netto, Alnatura, DIY and electronics chains; in.Stuttgart venues, SI-Centrum, Stage theatres, HdM, HFT, DHBW, SSB, Deutsche Bahn, Flughafen Stuttgart, other fitness chains and caterers.
 - [ ] **Paper & Tea** (Personio `paperandtea`): add an office entry when a Stuttgart office appears.
 - [ ] Aramark and Block House failed TLS on 17 December 2026. Retry once, at most, after 24 December 2026.
 - [ ] Review the Agency filters (`PROFESSIONAL`, `MOBILE`, `OWN_BOARDS` in `agency.py`) when the owner reports a wrong or missing alert. Only for odd jobs: café, shop, kitchen, cleaning, helper and event work.
