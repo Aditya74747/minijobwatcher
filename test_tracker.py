@@ -70,6 +70,33 @@ class LocalTests(unittest.TestCase):
         page["jobLocation"]["address"]={"addressLocality":"","postalCode":""}
         self.assertIsNone(parse(rows[0],'<script type="application/ld+json">'+json.dumps(page)+'</script>'))
 
+    def test_agency_direct_employers_with_one_workplace(self):
+        from agency import to_job
+        def item(title="Mitarbeiter im Verkauf (m/w/d) Minijob",firma="Primark Mode Ltd. & Co. KG",
+                 street="Königstr.",plz="70173",minijob=True,places=1):
+            loc={"adresse":{"plz":plz,"ort":"Stuttgart","strasse":street},"breite":48.7757,"laenge":9.1763}
+            return {"stellenangebotsTitel":title,"firma":firma,"referenznummer":"10001-1-S",
+                    "istGeringfuegigeBeschaeftigung":minijob,"stellenlokationen":[loc]*places,
+                    "datumErsteVeroeffentlichung":"2026-12-16"}
+        job=to_job(item())
+        self.assertEqual((job["kind"],job["postcode"],job["lat"]),("Minijob","70173",48.7757))
+        self.assertEqual(job["url"],"https://www.arbeitsagentur.de/jobsuche/jobdetail/10001-1-S")
+        self.assertNotIn("lat",to_job(item(street=None)))          # postcode centre only
+        self.assertIsNone(to_job(item(places=2)))                   # several workplaces
+        self.assertIsNone(to_job(item(plz="10115")))                # outside the region
+        self.assertIsNone(to_job(item(firma="Lidl Vertriebs-GmbH")))  # read from its own board
+        self.assertIsNone(to_job(item(firma="Kruschina GmbH Gebäudereinigung")))
+        self.assertIsNone(to_job(item(title="Fahrer (m/w/d) Minijob")))
+        self.assertIsNone(to_job(item(title="Filialleiter (m/w/d)")))
+        self.assertIsNone(to_job(item(title="Buchhalter Teilzeit",minijob=False)))
+        self.assertEqual(to_job(item(title="Aushilfe Service (m/w/d)",minijob=False))["kind"],"Aushilfe")
+        # Odd jobs only: professional roles are dropped, café, shop and cleaning work stays.
+        for title in ["Sachbearbeitung (m/w/d)","MFA (w/m/d) auf Minijob-Basis","Webentwickler TYPO3 (m/w/d)"]:
+            self.assertIsNone(to_job(item(title=title)),title)
+        for title in ["Büroreinigung Minijob","Spüler (m/w/d) auf Minijob-Basis","Warenverräumung / Regalpflege Minijob",
+                      "Verkaufsberater (m/w/d) als Aushilfe","Barista Minijob 15 € Stundenlohn"]:
+            self.assertIsNotNone(to_job(item(title=title)),title)
+
     def test_thomas_sabo_store_only(self):
         from extras import personio
         item="<position><office>{}</office><schedule>part-time</schedule><name>Stuttgart | Sales Associate (m/w/d)</name><id>7</id></position>"

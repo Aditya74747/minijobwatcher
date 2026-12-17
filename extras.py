@@ -176,9 +176,12 @@ def refresh_family(group,offline,notify=None):
     return result
 
 def extra_rows(offline=False,notify=None):
+    from agency import refresh_agency
     families=[{n:u} for n,u in PAGES.items()]+[FEEDS,SG]
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        return [row for result in pool.map(lambda g:refresh_family(g,offline,notify),families) for row in result]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        agency=pool.submit(refresh_agency,offline,notify)
+        rows=[row for result in pool.map(lambda g:refresh_family(g,offline,notify),families) for row in result]
+        return rows+agency.result()
 
 allowed_hosts.update(urlsplit(u).hostname for u in {**PAGES,**FEEDS,**SG}.values())
 

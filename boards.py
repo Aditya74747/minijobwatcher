@@ -6,7 +6,7 @@ import html
 import time
 import urllib.request
 from urllib.parse import urlsplit, urljoin, unquote
-from urllib.robotparser import RobotFileParser
+from robots import RobotFileParser  # CPython 3.14 copy, same reading on every Python
 import polite_http as http
 
 ROOT = Path(__file__).resolve().parent

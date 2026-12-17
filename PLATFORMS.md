@@ -32,7 +32,6 @@ Reviewed 17 December 2026. Manual sources can show other cities, expired offers 
 
 | Platform | Coverage or reason |
 |---|---|
-| [Bundesagentur für Arbeit](https://www.arbeitsagentur.de/jobsuche/) | The search service rules request returned HTTP 403. Search Stuttgart manually with Minijob, Aushilfe or Teilzeit. |
 | [McDonald’s](https://jobs.mcdonalds.de/) | The sitemap returned HTTP 403. |
 | [Bäcker Lang](https://www.baecker-lang.de/) | Site rules exclude the automated reader. |
 | [SmartRecruiters](https://jobs.smartrecruiters.com/) | The rules for the public API exclude the search URL. Use the dated employer links on the dashboard for Radisson, JYSK, COS, Thalia and Breuninger. |
@@ -89,6 +88,7 @@ Reviewed 17 December 2026. Manual sources can show other cities, expired offers 
 | [Weidemann](https://weidemann-gebaeudemanagement.softgarden.io/de/vacancies) | Hospital cleaning via softgarden |
 | [Studyheads](https://studyheads.de/standorte/stuttgart) | Student assistants, call centre and stocktaking. Public sitemap, each advert needs its own work postcode |
 | [THOMAS SABO](https://thomassabo.jobs.personio.de/) | Jewellery shop at Marktplatz via Personio |
+| [Bundesagentur für Arbeit](https://www.arbeitsagentur.de/jobsuche/) | Public Jobbörse search API (rest.arbeitsagentur.de, documented as bundesAPI/jobsuche-api), Minijobs and part-time Aushilfe within 20 km, direct employers only (no temp agencies or private recruiters). Odd jobs only: office, medical, trade and other professional roles, roles without a fixed workplace and employers already read from their own boards are dropped. The API host answers robots.txt with 403, which RFC 9309 treats as no published rules; the website itself is never requested. Up to 16 requests per check, 10 s apart |
 | [Pepco](https://pepco.jobs.personio.de/) | Discount store at Milaneo via Personio |
 | [ONLY Stores](https://onlystores.softgarden.io/de/vacancies) | Fashion retail at Milaneo and Königstraße via softgarden |
 | [Studierendenwerk Stuttgart](https://studierendenwerk-stuttgart.softgarden.io/de/vacancies) | Canteens and cafeterias via softgarden. Only roles with a part-time or Minijob contract and a work address qualify |
