@@ -113,7 +113,18 @@ def search():
                     jobs.setdefault(job["url"], job)
             if len(items) < BASE["size"] or page * BASE["size"] >= int(data.get("maxErgebnisse") or 0):
                 break
-    return list(jobs.values())
+    return unique(jobs.values())
+
+
+def unique(jobs):
+    """Employers often post one job under several reference numbers. Keep the lowest one, so the
+    same copy is chosen on every check and one job alerts once."""
+    kept = {}
+    for job in sorted(jobs, key=lambda j: j["url"]):
+        key = (job["employer"].lower(), job["title"].lower(), job["postcode"], job["street"].lower(),
+               job.get("lat"), job.get("lon"))
+        kept.setdefault(key, job)
+    return list(kept.values())
 
 
 def refresh_agency(offline=False, notify=None):

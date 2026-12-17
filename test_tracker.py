@@ -97,6 +97,28 @@ class LocalTests(unittest.TestCase):
                       "Verkaufsberater (m/w/d) als Aushilfe","Barista Minijob 15 € Stundenlohn"]:
             self.assertIsNotNone(to_job(item(title=title)),title)
 
+    def test_agency_one_job_under_two_numbers_alerts_once(self):
+        from agency import unique
+        a=dict(employer="TEDi GmbH",title="Aushilfe",postcode="70597",street="",url="https://www.arbeitsagentur.de/jobsuche/jobdetail/2")
+        b=dict(a,url="https://www.arbeitsagentur.de/jobsuche/jobdetail/1")
+        c=dict(a,postcode="70563",url="https://www.arbeitsagentur.de/jobsuche/jobdetail/3")
+        self.assertEqual([j["url"][-1] for j in unique([a,b,c])],["1","3"])
+        self.assertEqual(unique([b,a,c]),unique([a,b,c]))
+
+    def test_losteria_feed_part_time_with_address(self):
+        from extras import sg_feed
+        def entry(pc,types,title="Barkeeper (m/w/d)",places=1):
+            place={"@type":"Place","address":{"postalCode":pc,"addressLocality":"Stuttgart","streetAddress":"Kronprinzstraße 11"}}
+            return {"item":{"title":title,"url":"https://losteria.career.softgarden.de/jobs/1/x/","employmentType":types,
+                            "jobLocation":[place]*places if places>1 else place}}
+        feed=json.dumps({"dataFeedElement":[entry("70173",["PART_TIME"]),entry("80331",["PART_TIME"]),
+                                            entry("70173",["FULL_TIME"]),entry("70173",["PART_TIME"],places=2),
+                                            entry("70173",["PART_TIME"],title="Assistant Manager (m/w/d)")]})
+        rows=list(sg_feed("L'Osteria",feed))
+        self.assertEqual([(r["postcode"],r["street"],r["kind"]) for r in rows],[("70173","Kronprinzstraße 11","Teilzeit")])
+        with self.assertRaises(ValueError):
+            list(sg_feed("L'Osteria","{}"))
+
     def test_thomas_sabo_store_only(self):
         from extras import personio
         item="<position><office>{}</office><schedule>part-time</schedule><name>Stuttgart | Sales Associate (m/w/d)</name><id>7</id></position>"

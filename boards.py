@@ -63,7 +63,9 @@ def get(url):
     if site.get("pause",0)>time.time():
         raise RuntimeError("paused until "+time.strftime("%Y-%m-%d %H:%M",time.localtime(site["pause"])))
     # Keep shared hosting providers in a single slow lane, including across runs.
-    family=next((suffix for suffix in ("jobs.personio.de","softgarden.io") if host.endswith("."+suffix)),None)
+    family=next((suffix for suffix in ("jobs.personio.de","softgarden.io","softgarden.de") if host.endswith("."+suffix)),None)
+    if family=="softgarden.de":
+        family="softgarden.io"  # career.softgarden.de sites are the same platform and share its lane
     lane_path=CACHE/("lane-"+family+".json") if family else None
     lane=read(lane_path,{}) if family else {}
     if lane.get("pause",0)>time.time():

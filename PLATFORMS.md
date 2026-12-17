@@ -13,7 +13,6 @@ Reviewed 17 December 2026. Manual sources can show other cities, expired offers 
 | [jobvalley](https://jobvalley.com/de-de/fuer-bewerber/) | Warehouse, restaurant, service and trade fair shifts. Some adverts describe a regional pool without a workplace. The site rules request met a browser check (HTTP 429), so no automated reader. |
 | [STUDENTpartout](https://www.studentpartout.de/jobs/sp-stuttgart) | Catering, conferences, hotels and event help. Check each assignment address. The job data reviewed gave the agency office rather than the assignment site, so it stays manual. |
 | [Eventteam](https://www.eventteam.de/de/eventjobs/jobs-in-stuttgart) | Musical theatre, cloakroom and ushering. Check whether a concrete shift or a general application is offered. |
-| [L’Osteria](https://stellenportal-losteria.career.softgarden.de/) | Restaurant service, kitchen, bar and Spülkraft, including Stuttgart Kronprinzstraße, Degerloch, Esslingen and Ludwigsburg. The list of 343 jobs does not say which branch each job belongs to, so it is checked by hand. Select the branch filter. |
 | [HOGAPAGE](https://www.hogapage.de/jobs/) | Hospitality job board. Adverts checked had expired and no workplace data. Manual use only. |
 | [Maritim, Aramark (MHP Arena) and Manufactum Brot & Butter](https://www.google.com/search?q=Minijob+Stuttgart+Maritim+OR+Aramark+OR+Manufactum) | Hotel bar, stadium catering and café Minijobs seen in search results 17 December 2026. Not yet checked; look on each employer’s career page. |
 | [Messe Stuttgart](https://www.messe-stuttgart.de/amb/anreise-aufenthalt/anfahrt/mit-dem-nahverkehr/) | Check the venue and entrance for exhibition work. Route estimates use Flughafen/Messe. |
@@ -64,7 +63,7 @@ Reviewed 17 December 2026. Manual sources can show other cities, expired offers 
 | Clinton and HAEVG | Clinton's Stuttgart Aushilfe gave no street or postcode. HAEVG listed only an open application. Reviewed 17 December 2026. |
 | Morgengold and Trademarketing Service | Flyer rounds and shelf filling across several towns. No single verified workplace. |
 | KIKO Milano | Stuttgart Gerber role gave no street or postcode in its job data. Floater roles have no fixed workplace. Reviewed 17 December 2026. |
-| JOIN (ISOPI café) and Marché (Wilhelma catering) | ISOPI at Schloßplatz 2 lists only roles marked full-time. Marché filters Stuttgart only through a protected form. Watch both by hand. |
+| JOIN (ISOPI café) and Marché (Wilhelma catering) | ISOPI at Schloßplatz 2 lists only roles marked full-time. Marché’s portal (jobs.marche-international.com/Jobs, one GET with all 24 jobs, `?filter=` search) had no Stuttgart job on 17 December 2026; its Wilhelma roles (kiosk, kitchen help, Belvedere service, Pragstraße 9) were only on HOGAPAGE. Watch both by hand. |
 | Paper & Tea, Butlers, Vapiano and Messe Stuttgart | No current Stuttgart office or student role in the public feeds reviewed. |
 | iFixit, Midea Europe, Casualfood and Merkur | No matching location and casual contract in the feeds reviewed. |
 
@@ -91,6 +90,7 @@ Reviewed 17 December 2026. Manual sources can show other cities, expired offers 
 | [Weidemann](https://weidemann-gebaeudemanagement.softgarden.io/de/vacancies) | Hospital cleaning via softgarden |
 | [Studyheads](https://studyheads.de/standorte/stuttgart) | Student assistants, call centre and stocktaking. Public sitemap, each advert needs its own work postcode |
 | [THOMAS SABO](https://thomassabo.jobs.personio.de/) | Jewellery shop at Marktplatz via Personio |
+| [L’Osteria](https://losteria.career.softgarden.de/jobs.feed.json) | Restaurant service, bar and kitchen. One request per check reads its public job feed (jobs.feed.json) with every job's address. Only part-time, Aushilfe or Minijob roles in the 70xxx–73xxx area count |
 | [Bundesagentur für Arbeit](https://www.arbeitsagentur.de/jobsuche/) | Public Jobbörse search API (rest.arbeitsagentur.de, documented as bundesAPI/jobsuche-api), Minijobs and part-time Aushilfe within 20 km, direct employers only (no temp agencies or private recruiters). Odd jobs only: office, medical, trade and other professional roles, roles without a fixed workplace and employers already read from their own boards are dropped. The API host answers robots.txt with 403, which RFC 9309 treats as no published rules; the website itself is never requested. Up to 16 requests per check, 10 s apart |
 | [Pepco](https://pepco.jobs.personio.de/) | Discount store at Milaneo via Personio |
 | [ONLY Stores](https://onlystores.softgarden.io/de/vacancies) | Fashion retail at Milaneo and Königstraße via softgarden |

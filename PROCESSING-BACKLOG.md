@@ -41,9 +41,9 @@ Open items from 17 December 2026. Tick or remove each one when done. Keep the re
 
 ### Sources to check
 
-- [ ] **L'Osteria**: see if the softgarden portal has a branch or location filter that works with a plain GET request. If so, read only the Stuttgart, Degerloch, Esslingen and Ludwigsburg branches. Otherwise keep it manual.
+- [x] **L'Osteria**: read from its public job feed, one request per check (17 December 2026).
 - [ ] **KIKO Milano**: confirm the Stuttgart Gerber shop address from an official page before adding the shop's softgarden jobs.
-- [ ] **Marché (Wilhelma catering)**: see if there is a plain GET filter for Stuttgart. Never send the form token.
+- [ ] **Marché (Wilhelma catering)**: `GET https://jobs.marche-international.com/Jobs` returns every job (embedded JSON with Location and GeoLocation); detail pages lack an address. Add a reader when a Stuttgart or Wilhelma job appears there. Never send the form token.
 - [ ] **JOIN**: recheck Stuttgarterfeen Catering (NOVA) and ISOPI for Minijob or part-time roles. A JOIN reader (`https://join.com/companies/<slug>`, office list in embedded JSON) is worth adding when one qualifies.
 - [ ] **Paper & Tea** (Personio): add it when a Stuttgart office appears.
 - [ ] Not yet checked: Maritim (d.vinci), Aramark at MHP Arena, Manufactum Brot & Butter, Studitemps, Rockit, Block House, Vapiano, Starbucks/AmRest, Backwerk, Kamps, Ditsch, Le Crobag, Nordsee and cinemas. Check robots.txt first. Send at most a few requests per host, 15 seconds apart. Never retry after a refusal.

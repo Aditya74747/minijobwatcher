@@ -1,4 +1,5 @@
 ﻿"""Public local employer pages and company-specific feeds. No account or personal data."""
+import json
 import re
 import html
 import time
@@ -154,6 +155,36 @@ def softgarden(name,body):
                 item["expires"]=details[3]
             yield item
 
+# Newer softgarden career sites publish every job with its address in one schema.org DataFeed.
+SGFEEDS={"L'Osteria":"https://losteria.career.softgarden.de/jobs.feed.json"}
+
+def sg_feed(name,body):
+    data=json.loads(body)
+    if not isinstance(data,dict) or "dataFeedElement" not in data:
+        raise ValueError("No job feed found")
+    for entry in data["dataFeedElement"]:
+        item=(entry or {}).get("item") or {}
+        location=item.get("jobLocation") or {}
+        if isinstance(location,list):
+            if len(location)!=1:
+                continue
+            location=location[0]
+        addr=location.get("address") if isinstance(location,dict) else None
+        if not isinstance(addr,dict):
+            continue
+        postcode,city=str(addr.get("postalCode") or ""),clean(addr.get("addressLocality") or "")
+        title,url=clean(item.get("title") or ""),str(item.get("url") or "")
+        if not (re.fullmatch(r"7[0-3]\d{3}",postcode) and city and title and url.startswith("https://")) or exclude.search(title):
+            continue
+        types=" ".join(item.get("employmentType") or []) if isinstance(item.get("employmentType"),list) else str(item.get("employmentType") or "")
+        forms=title+" "+types+" "+clean(item.get("description") or "")
+        kind=("Minijob" if re.search("mini.?job|geringfügig",forms,re.I) else
+              "Aushilfe" if re.search("aushilf",forms,re.I) else
+              "Teilzeit" if re.search("teilzeit|part[_ -]time",forms,re.I) else None)
+        if kind:
+            yield dict(job(name,title,url,clean(addr.get("streetAddress") or ""),postcode,kind,
+                           str(item.get("datePosted") or "")[:10]),city=city)
+
 def refresh_family(group,offline,notify=None):
     result=[]
     paused=False
@@ -163,7 +194,7 @@ def refresh_family(group,offline,notify=None):
         status="saved" if offline else "platform paused, saved"
         if not (offline or paused):
             try:
-                parse=personio if name in FEEDS else softgarden if name in SG else parse_page
+                parse=personio if name in FEEDS else softgarden if name in SG else sg_feed if name in SGFEEDS else parse_page
                 rows=list(parse(name,get(url)))
                 save(path,rows)
                 status="checked"
@@ -177,11 +208,11 @@ def refresh_family(group,offline,notify=None):
 
 def extra_rows(offline=False,notify=None):
     from agency import refresh_agency
-    families=[{n:u} for n,u in PAGES.items()]+[FEEDS,SG]
+    families=[{n:u} for n,u in PAGES.items()]+[FEEDS,SG,SGFEEDS]
     with ThreadPoolExecutor(max_workers=4) as pool:
         agency=pool.submit(refresh_agency,offline,notify)
         rows=[row for result in pool.map(lambda g:refresh_family(g,offline,notify),families) for row in result]
         return rows+agency.result()
 
-allowed_hosts.update(urlsplit(u).hostname for u in {**PAGES,**FEEDS,**SG}.values())
+allowed_hosts.update(urlsplit(u).hostname for u in {**PAGES,**FEEDS,**SG,**SGFEEDS}.values())
 
