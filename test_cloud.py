@@ -41,6 +41,36 @@ class CloudTests(unittest.TestCase):
         self.assertEqual(summary_line("Weidemann · 1 saved only · timed out"), "Weidemann — check failed")
         self.assertNotIn("Forbidden", summary_line("REWE | 1 local candidates | 2 pending | stopped: Forbidden"))
 
+    def test_state_save_retries_without_overwriting_newer_history(self):
+        import base64, urllib.error
+        from cloud import save_state
+        key = bytes(range(32))
+        old = {"version": 1, "seen": ["a"], "cache": {}}
+        saved = {"sha": "s1"}
+        fail = urllib.error.URLError("timeout")
+        def remote(data):
+            return {"sha": "s2", "content": base64.b64encode(seal(data, key)).decode()}
+        # Same history behind a new sha: the retry saves on top of it.
+        calls = []
+        def api(body=None):
+            calls.append(body and body.get("sha"))
+            if body is None:
+                return remote(old)
+            if len(calls) == 1:
+                raise fail
+            return {}
+        with patch("cloud.state_api", side_effect=api), patch("cloud.time.sleep"):
+            save_state(dict(old, seen=["a", "b"]), saved, old, key)
+        self.assertEqual(calls, ["s1", None, "s2"])
+        # Someone else saved newer history: refuse instead of overwriting it.
+        def api2(body=None):
+            if body is None:
+                return remote(dict(old, seen=["a", "z"]))
+            raise fail
+        with patch("cloud.state_api", side_effect=api2), patch("cloud.time.sleep"):
+            with self.assertRaises(RuntimeError):
+                save_state(dict(old, seen=["a", "b"]), saved, old, key)
+
     def test_encrypted_state(self):
         from cryptography.exceptions import InvalidTag
         key = bytes(range(32))

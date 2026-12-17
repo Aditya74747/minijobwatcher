@@ -137,6 +137,31 @@ def snapshot(seen):
     return {"version": 1, "seen": sorted(seen), "cache": cache}
 
 
+def retry_once(action, wait=10):
+    """GitHub's API sometimes answers a single request with a 5xx or a timeout."""
+    try:
+        return action()
+    except (urllib.error.URLError, OSError, ValueError) as exc:
+        print("State request failed once, retrying:", type(exc).__name__)
+        time.sleep(wait)
+        return action()
+
+
+def save_state(data, saved, old, key):
+    body = {"branch": "state", "message": "Save encrypted watch state",
+            "content": base64.b64encode(seal(data, key)).decode()}
+    try:
+        state_api(dict(body, sha=saved["sha"]))
+    except (urllib.error.URLError, OSError) as exc:
+        print("Saving state failed once, retrying:", type(exc).__name__)
+        time.sleep(10)
+        current = state_api()
+        # Overwrite only the history this run started from; never someone else's newer save.
+        if current["sha"] != saved["sha"] and unseal(base64.b64decode(current["content"]), key) != old:
+            raise RuntimeError("State changed during the run. Not overwriting it.") from exc
+        state_api(dict(body, sha=current["sha"]))
+
+
 def warning(note):
     return any(s in note for s in ("unavailable", "stopped:", "saved only", "platform paused"))
 
@@ -164,7 +189,7 @@ def summary_line(note):
 
 def check():
     key = bytes.fromhex(os.environ["MINI_STATE_KEY"])
-    saved = state_api()
+    saved = retry_once(state_api)
     old = unseal(base64.b64decode(saved["content"]), key)
     if any(CACHE.glob("*.json")):
         raise ValueError("Run the cloud check only in a clean GitHub workspace.")
@@ -187,6 +212,7 @@ def check():
 
     import threading
     lock = threading.Lock()
+    notes, outcome = [], "ok"
     try:
         candidates, notes = local_rows(False, send)
         # Stored manual links stay in the dashboard. They have no live availability signal.
@@ -202,12 +228,16 @@ def check():
             raise RuntimeError("Unconfirmed job alerts will be retried on the next check.")
         if len(warnings) == len(notes):
             raise RuntimeError("All sources failed or are paused.")
+    except BaseException as exc:
+        outcome = (type(exc).__name__ + ": " + str(exc))[:300]
+        raise
     finally:
         changed = snapshot(seen)
+        # The run's outcome and full source notes stay inside the encrypted state for diagnosis.
+        changed["last_run"] = {"time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                               "outcome": outcome, "notes": notes}
         if changed != old:
-            state_api({"branch": "state", "sha": saved["sha"],
-                       "message": "Save encrypted watch state",
-                       "content": base64.b64encode(seal(changed, key)).decode()})
+            save_state(changed, saved, old, key)
 
 
 if __name__ == "__main__":

@@ -3,7 +3,8 @@ run-name: ${{ inputs.mode == 'test' && 'Test notification' || 'Job check' }}
 
 on:
   schedule:
-    - cron: '7,27,47 * * * *'
+    # Hourly backstop only: the chain below runs a check every 20 minutes.
+    - cron: '50 * * * *'
   workflow_dispatch:
     inputs:
       mode:
@@ -34,8 +35,42 @@ jobs:
           MINI_NTFY_TOPIC: ${{ secrets.MINI_NTFY_TOPIC }}
         run: /usr/bin/python3 cloud.py test
 
+  # GitHub's scheduler fires rarely here, so the hourly cron is only a backstop that restarts a
+  # broken chain. A scheduled run checks only if no dispatched check (chained or started by hand)
+  # was created in the last 30 minutes. Scheduled runs themselves never count, so a scheduled run
+  # that does nothing cannot hide a broken chain.
+  gate:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      actions: read
+    outputs:
+      go: ${{ steps.alive.outputs.go }}
+    steps:
+      - name: Check whether the chain is alive
+        id: alive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          since=$(date -u -d '30 minutes ago' +%Y-%m-%dT%H:%M:%SZ)
+          retry() { "$@" || { sleep 30; "$@"; }; }
+          recent=$(retry gh run list --repo "$REPO" --workflow watch.yml --event workflow_dispatch --limit 20 \
+                     --json createdAt,displayTitle \
+                     --jq "[.[] | select(.displayTitle != \"Test notification\" and .createdAt > \"$since\")] | length")
+          if [ "$recent" = "0" ]; then
+            echo "No check in the last 30 minutes. This scheduled run restarts the chain."
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "The chain is alive. Nothing to do."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          fi
+
   watch:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.mode == 'check')
+    needs: gate
+    if: always() && github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && needs.gate.outputs.go == 'true') || (github.event_name != 'schedule' && inputs.mode == 'check'))
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     permissions:
@@ -69,12 +104,13 @@ jobs:
           MINI_STATE_KEY: ${{ secrets.MINI_STATE_KEY }}
         run: /usr/bin/python3 cloud.py check
 
-  # GitHub's own schedule has not fired on this repository (none from 16 to 17 December 2026).
-  # Fallback, as in the owner's jobwatcher project: each check run starts the next check
-  # 20 minutes after it began. GITHUB_TOKEN may start workflow_dispatch runs (GitHub's documented
-  # exception). The step stands aside while scheduled runs work, and stops when a newer run
-  # exists (for example one started by hand), so there is only ever one chain. Test runs never
-  # chain. To stop everything: Actions > Stuttgart mini jobs > ... > Disable workflow.
+  # GitHub's own schedule fired only once (17 December 2026, 07:45 UTC), so each check run
+  # starts the next check 20 minutes after it began, as in the owner's jobwatcher project.
+  # GITHUB_TOKEN may start workflow_dispatch runs (GitHub's documented exception). The chain stops
+  # when a newer dispatched check exists (one started by hand), so only one chain runs. Scheduled
+  # runs are ignored here; they restart the chain only after it has been silent for 30 minutes.
+  # Failed checks still chain; test runs never do.
+  # To stop everything: Actions > Stuttgart mini jobs > ... > Disable workflow.
   next:
     needs: watch
     if: always() && github.ref == 'refs/heads/main' && needs.watch.result != 'skipped'
@@ -97,23 +133,20 @@ jobs:
           REPO: ${{ github.repository }}
           RUN_ID: ${{ github.run_id }}
         run: |
-          started=$(gh api "repos/$REPO/actions/runs/$RUN_ID" --jq .run_started_at)
+          # A single failed API call must not end the chain: retry after 30 s and 60 s.
+          retry() { "$@" || { sleep 30; "$@"; } || { sleep 60; "$@"; }; }
+          started=$(retry gh api "repos/$REPO/actions/runs/$RUN_ID" --jq .run_started_at)
           wait=$(( 1200 - ($(date +%s) - $(date -d "$started" +%s)) ))
           if [ "$wait" -gt 0 ]; then
             echo "Waiting ${wait}s so checks stay 20 minutes apart."
             sleep "$wait"
           fi
-          last=$(gh run list --repo "$REPO" --workflow watch.yml --event schedule --limit 1 \
-                   --json createdAt --jq '.[0].createdAt // ""')
-          if [ -n "$last" ] && [ $(( $(date +%s) - $(date -d "$last" +%s) )) -lt 2400 ]; then
-            echo "GitHub's schedule is running (last scheduled run $last). No extra run needed."
-            exit 0
-          fi
-          newer=$(gh run list --repo "$REPO" --workflow watch.yml --limit 20 --json databaseId,createdAt,displayTitle \
+          newer=$(retry gh run list --repo "$REPO" --workflow watch.yml --event workflow_dispatch --limit 20 \
+                    --json databaseId,createdAt,displayTitle \
                     --jq "[.[] | select(.databaseId != $RUN_ID and .displayTitle != \"Test notification\" and .createdAt > \"$started\")] | length")
           if [ "$newer" != "0" ]; then
             echo "A newer run already exists, so this chain stops here."
             exit 0
           fi
-          gh workflow run watch.yml --repo "$REPO" --ref main -f mode=check
+          retry gh workflow run watch.yml --repo "$REPO" --ref main -f mode=check
           echo "Started the next check."

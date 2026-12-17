@@ -35,9 +35,11 @@ Open items from 17 December 2026. Tick or remove each one when done. Keep the re
 ### Cloud runs and backlog
 
 - [x] Scheduled runs never fired. The workflow's **next** job now chains a check every 20 minutes (17 December 2026). One manual **check** starts the chain.
-- [ ] Confirm the chain keeps runs about 20 minutes apart and that no two chains run in parallel. About five checks clear the 79 Lidl links.
+- [x] Lidl backlog cleared (0 pending at 07:46 UTC, 17 December 2026). The chain ran every 20 minutes from 02:06 to 07:27 UTC.
+- [ ] The chain stopped after GitHub's single scheduled run at 07:45 UTC; fixed with the gate job and hourly backstop. Confirm it runs every 20 minutes again after one manual **check**.
+- [ ] Checks at 04:47, 07:07 and 07:27 UTC failed after about 70 s without saving state; the cause is not visible without admin logs. Read `last_run` in the decrypted state after the next failure and fix the cause.
 - [ ] After the first check on commit 169c1a3 or later, confirm the Bundesagentur alerts arrived. Expect about ten bundled notifications. Confirm Studyheads opened its 4 detail pages and the summary shows no Arbeitsagentur pause. A 403 or 429 from GitHub's runners pauses the API for a day. If it repeats, record it in PLATFORMS.md and keep the source desktop only.
-- [ ] Decrypt the state locally with the key in the ignored cache and report the remaining count per board. Never print the key, topic or home data.
+- [ ] Decrypt the state locally with the key in the ignored cache and report the remaining count per board and `last_run`. Never print the key, topic or home data.
 
 ### Sources to check
 
