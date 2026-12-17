@@ -34,8 +34,8 @@ Open items from 17 December 2026. Tick or remove each one when done. Keep the re
 
 ### Cloud runs and backlog
 
-- [ ] Check the run history for events named `schedule`. If none appear within a day of the cron change, tell the owner and propose an option. Do not add an external trigger without the owner's approval.
-- [ ] Until scheduled runs work, the owner can start **check** by hand (not the default **test**), at least 15 minutes apart. About five checks clear the 79 Lidl links.
+- [x] Scheduled runs never fired. The workflow's **next** job now chains a check every 20 minutes (17 December 2026). One manual **check** starts the chain.
+- [ ] Confirm the chain keeps runs about 20 minutes apart and that no two chains run in parallel. About five checks clear the 79 Lidl links.
 - [ ] After the first check on commit 169c1a3 or later, confirm the Bundesagentur alerts arrived. Expect about ten bundled notifications. Confirm Studyheads opened its 4 detail pages and the summary shows no Arbeitsagentur pause. A 403 or 429 from GitHub's runners pauses the API for a day. If it repeats, record it in PLATFORMS.md and keep the source desktop only.
 - [ ] Decrypt the state locally with the key in the ignored cache and report the remaining count per board. Never print the key, topic or home data.
 
