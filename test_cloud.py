@@ -39,6 +39,7 @@ class CloudTests(unittest.TestCase):
         self.assertEqual(summary_line("Lidl listing unavailable: paused until 2026-12-18 02:00 · using saved results · 95 pending"),
                          "Lidl — paused after a refusal, 95 pending")
         self.assertEqual(summary_line("Weidemann · 1 saved only · timed out"), "Weidemann — check failed")
+        self.assertEqual(summary_line("Kaufland | desktop only"), "Kaufland — desktop only, no answer to GitHub's servers")
         self.assertNotIn("Forbidden", summary_line("REWE | 1 local candidates | 2 pending | stopped: Forbidden"))
 
     def test_state_save_retries_without_overwriting_newer_history(self):

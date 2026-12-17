@@ -170,6 +170,8 @@ def summary_line(note):
     """Only fixed labels and counts go to public Actions logs, never error text."""
     source = re.split(" · | [|] | listing unavailable", note)[0]
     pending = re.search(r"(\d+) pending", note)
+    if "desktop only" in note:
+        return f"{source} — desktop only, no answer to GitHub's servers"
     if not warning(note):
         status = "checked"
     elif "paused" in note:

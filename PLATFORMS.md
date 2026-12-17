@@ -81,8 +81,8 @@ Reviewed 17 December 2026. Manual sources can show other cities, expired offers 
 | [PENNY](https://karriere.penny.de/) | Supermarkets |
 | [Lidl](https://jobs.lidl.de/) | Shops, cleaning and stock work |
 | [REWE Group](https://jobs.rewe-group.com/) | Retail and home improvement |
-| [ALDI SÜD](https://jobs.aldi-sued.de/) | Supermarkets |
-| [Kaufland](https://jobs.kaufland.com/) | Supermarkets |
+| [ALDI SÜD](https://jobs.aldi-sued.de/) | Supermarkets. Desktop only: from 17 December 2026 the site timed out for every GitHub Actions request, so cloud checks skip it. |
+| [Kaufland](https://jobs.kaufland.com/) | Supermarkets. Desktop only: from 17 December 2026 the site timed out for every GitHub Actions request, so cloud checks skip it. |
 | [PULS](https://www.puls-stuttgart.de/karriere) | Fitness, service and sauna |
 | [VELS](https://vels-stuttgart.de/jobangebot/) | Climbing route setting |
 | [Fun Sport Events](https://fun-sport-events.de/jobs) | Laser tag and VR |

@@ -208,7 +208,8 @@ def refresh_family(group,offline,notify=None):
 
 def extra_rows(offline=False,notify=None):
     from agency import refresh_agency
-    families=[{n:u} for n,u in PAGES.items()]+[FEEDS,SG,SGFEEDS]
+    # softgarden list and feed sites share one pacing lane, so they run one after another.
+    families=[{n:u} for n,u in PAGES.items()]+[FEEDS,{**SG,**SGFEEDS}]
     with ThreadPoolExecutor(max_workers=4) as pool:
         agency=pool.submit(refresh_agency,offline,notify)
         rows=[row for result in pool.map(lambda g:refresh_family(g,offline,notify),families) for row in result]

@@ -1,5 +1,6 @@
 ﻿"""Bounded, persistent refresh of posted vacancies. No applications or login pages."""
 import json
+import os
 import re
 import time
 from datetime import date
@@ -81,7 +82,13 @@ def order(r):
         group=2 if "stuttgart" in u and ("warenverr" in u or "reinigung" in u) else group+1
     return group,"stuttgart" not in u
 
+# These SuccessFactors sites never answered GitHub's servers (timeouts from 17 December 2026, 02:07
+# UTC) while the PC reaches them. Repeated timeouts can look like abuse, so only the PC checks them.
+CLOUD_SKIP={"ALDI SÜD","Kaufland"}
+
 def refresh(name,limit=16,notify=None):
+    if name in CLOUD_SKIP and os.environ.get("GITHUB_ACTIONS")=="true":
+        return [],f"{name} | desktop only"
     cache=CACHE/("jobs-"+urlsplit(sources[name]).hostname+".json")
     by_url=read(cache,{})
     prior={r["url"] for r in saved_links(name,sources[name])}

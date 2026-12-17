@@ -3,6 +3,7 @@ from pathlib import Path
 import json
 import re
 import html
+import threading
 import time
 import urllib.request
 from urllib.parse import urlsplit, urljoin, unquote
@@ -48,10 +49,23 @@ priority = re.compile(r"mini.?job|aushilf|student|nebenjob|ferienjob|geringf",re
 def read(path, default):
     return json.loads(path.read_text(encoding="utf-8-sig")) if path.exists() else default
 
+_save_lock = threading.Lock()
+
 def save(path, data):
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-    tmp.replace(path)
+    # One save at a time: sources in parallel threads share pacing files, and Windows refuses
+    # to replace a file that another thread is replacing.
+    with _save_lock:
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        for attempt in range(5):
+            try:
+                tmp.replace(path)
+                return
+            except PermissionError:
+                # Windows: a virus scanner or indexer can hold a fresh file for a moment.
+                if attempt == 4:
+                    raise
+                time.sleep(0.05 * (attempt + 1))
 
 def get(url):
     parsed = urlsplit(url)
