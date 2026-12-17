@@ -49,6 +49,8 @@ Reviewed 17 December 2026. Manual sources can show other cities, expired offers 
 | [Historic ONLY & SONS link](https://sonsgermany.softgarden.io/job/68750205/AUSHILFE-M-W-D-Milaneo?jobDbPVId=290702910&l=en) | This Minijob no longer appeared in the public list. A separate part-time role is tracked. |
 | [Müller](https://www.mueller.de/) | Its robots.txt answered 403 with a browser check on 17 December 2026. No automated requests. |
 | [Hochschule Esslingen](https://www.hs-esslingen.de/) | Its robots.txt answered with a self-refreshing check page on 17 December 2026. No automated requests. |
+| [EDEKA (verbund.edeka)](https://verbund.edeka/) | Its robots.txt answered 403 Access Denied on 17 December 2026. No automated requests. |
+| [SportScheck](https://www.sportscheck.com/) | Its robots.txt timed out on 17 December 2026. Not retried. |
 | [Indeed](https://de.indeed.com/) | Manual use only. |
 | [StepStone](https://www.stepstone.de/) | Manual use only. |
 | [LinkedIn](https://www.linkedin.com/jobs/) | Manual use only. |
@@ -78,6 +80,8 @@ Reviewed 17 December 2026. Manual sources can show other cities, expired offers 
 | C&A, Hornbach and OBI | C&A has no public list; Hornbach loads jobs by script; OBI’s career host does not exist. Reviewed 17 December 2026. |
 | Douglas, Netto, Dussmann, Klüh and WISAG | Their Stuttgart Minijobs appear on the Bundesagentur feed, which is already read. Zara’s JOIN account had no open Stuttgart job. |
 | Uni Stuttgart, HFT, DHBW, Deutsche Bahn and EASYFIT | No usable list: Uni Stuttgart links only to Stellenwerk; HFT’s list needs a POST search; DHBW’s sitemaps are disallowed by its robots rules; Deutsche Bahn job pages give no street or postcode; EASYFIT has no Stuttgart studio. |
+| Holmes Place, Fitness First, INJOY, expert and Hellweg | Holmes Place (onlyfy) has no Stuttgart club; Fitness First loads jobs by script without a public list; INJOY and expert are franchise-run without a central feed; Hellweg posts nothing near Stuttgart. Reviewed 17 December 2026. |
+| C&A and Hornbach (second look) | C&A’s sitemaps list shop and category pages but no job pages; Hornbach loads jobs from a search service that needs a key refreshed by its web app. Neither is read. |
 | Morgengold and Trademarketing Service | Flyer rounds and shelf filling across several towns. No single verified workplace. |
 | Paper & Tea, Butlers, Vapiano and Messe Stuttgart | No current Stuttgart office or student role in the public feeds reviewed. |
 | iFixit, Midea Europe, Casualfood and Merkur | No matching location and casual contract in the feeds reviewed. |
