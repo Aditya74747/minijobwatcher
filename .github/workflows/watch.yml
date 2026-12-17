@@ -2,7 +2,7 @@
 
 on:
   schedule:
-    - cron: '11,26,41,56 * * * *'
+    - cron: '7,27,47 * * * *'
   workflow_dispatch:
     inputs:
       mode:

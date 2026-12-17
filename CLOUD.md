@@ -9,7 +9,7 @@ On the configured computer, open **Subscribe.html** inside the mini jobwatcher f
 
 ## Schedule
 
-The [workflow](.github/workflows/watch.yml) includes the GitHub scheduler. It checks at minutes 11, 26, 41 and 56 of each hour. There is no need to run Windows Task Scheduler or cron-job.org. The job runs on GitHub with the PC off. GitHub may delay or skip scheduled runs under load. Inactive public repositories can have schedules disabled after 60 days. See [GitHub schedule documentation](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+The [workflow](.github/workflows/watch.yml) includes the GitHub scheduler. It checks every 20 minutes, at minutes 7, 27 and 47 of each hour. There is no need to run Windows Task Scheduler or cron-job.org. The job runs on GitHub with the PC off. GitHub may delay or skip scheduled runs under load. Inactive public repositories can have schedules disabled after 60 days. See [GitHub schedule documentation](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
 
 To change the schedule, edit the cron line on main. For hourly checks use `'11 * * * *'`. To pause everything, open the workflow and use **… → Disable workflow**. Re-enable it there and run **check** once to confirm. A concurrency group prevents overlapping checks.
 

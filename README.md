@@ -1,6 +1,6 @@
 ﻿# Mini Jobwatcher for Stuttgart
 
-[GitHub Actions](https://github.com/Aditya74747/minijobwatcher/actions/workflows/watch.yml) checks 22 local job sources every 15 minutes and sends newly verified opportunities to a separate ntfy topic. [Setup, testing and cron instructions](CLOUD.md).
+[GitHub Actions](https://github.com/Aditya74747/minijobwatcher/actions/workflows/watch.yml) checks 22 local job sources every 20 minutes and sends newly verified opportunities to a separate ntfy topic. [Setup, testing and cron instructions](CLOUD.md).
 
 On the configured PC, open **Stuttgart jobs.html** for local work. Open [Platforms.html](Platforms.html) to explore other sources by hand. [PLATFORMS.md](PLATFORMS.md) records the manual, excluded and tracked sources together.
 
