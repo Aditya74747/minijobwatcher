@@ -14,6 +14,8 @@ PAGES = {
     "VELS": "https://vels-stuttgart.de/jobangebot/",
     "Fun Sport Events": "https://fun-sport-events.de/jobs",
     "Schülerhilfe": "https://www.schuelerhilfe.de/standorte/stuttgart-nachhilfe/jobs/",
+    # Wilhelma catering and other venues. One page lists every job with its venue coordinates.
+    "Marché": "https://jobs.marche-international.com/Jobs",
 }
 OFFICES = {
     "FITSEVENELEVEN": ("fitseveneleven", "40 - Club Stuttgart Feuerbach", "Grazer Str. 22", "70469"),
@@ -76,6 +78,7 @@ SG={name:"https://"+host+".softgarden.io/de/vacancies" for name,host in {
     "Jugendherberge BW":"jugendherberge-bw", "ONLY & SONS":"sonsgermany",
     "chicco di caffè":"chicco-di-caffe", "Weidemann":"weidemann-gebaeudemanagement",
     "ONLY Stores":"onlystores", "Studierendenwerk":"studierendenwerk-stuttgart",
+    "KIKO Milano":"kiko",
 }.items()}
 
 # Only the two verified postings with incomplete titles need per-ID facts.
@@ -136,6 +139,9 @@ def softgarden(name,body):
                 details=("Vaihingen (district)","70563",kind)
             elif "stuttgart-weilimdorf" in title.lower():
                 details=("Weilimdorf (district)","70499",kind)
+            elif name=="KIKO Milano" and "stuttgart gerber" in title.lower():
+                # Das Gerber store, from KIKO's official store locator (checked 17 December 2026).
+                details=("Sophienstraße 21","70178",kind)
         if not details:
             stored_item=stored.get(key,{})
             if stored_item.get("time",0)<time.time()-7*86400 and remaining:
@@ -185,6 +191,91 @@ def sg_feed(name,body):
             yield dict(job(name,title,url,clean(addr.get("streetAddress") or ""),postcode,kind,
                            str(item.get("datePosted") or "")[:10]),city=city)
 
+MARCHE_SKILLED=re.compile(r"\bkoch\b|köchin|bäcker|patisserie|betriebsbüro|küchenchef|souschef|chef de",re.I)
+
+def marche(name,body):
+    """Marché embeds its job list as JSON for the map. Detail pages carry no address, so only
+    jobs with venue coordinates count; the commute check decides whether they are near."""
+    m=re.search(r'new JobMap\(\s*L\.map\("job-map"\),\s*(\[.*?\])\s*[,)]',body,re.S)
+    if not m:
+        raise ValueError("Marché job list format changed")
+    for item in json.loads(m[1]):
+        title,sub=clean(str(item.get("Title") or "")),clean(str(item.get("SubTitle") or ""))
+        geo=(item.get("GeoLocation") or {}).get("coordinates") or []
+        key,slug=str(item.get("Id") or ""),str(item.get("UrlEncodedTitle") or "")
+        forms=title+" "+sub
+        if len(geo)!=2 or not key.isdigit() or not slug or exclude.search(title) or MARCHE_SKILLED.search(title):
+            continue
+        if not role.search(forms) and not re.search(r"service|kasse|barista|küchenhilfe|spül|kellner",title,re.I):
+            continue
+        kind=("Minijob" if re.search("mini.?job|geringfügig",forms,re.I) else
+              "Student" if re.search("student",forms,re.I) else
+              "Aushilfe" if re.search("aushilf",forms,re.I) else
+              "Teilzeit" if re.search("teilzeit",forms,re.I) else None)
+        if not kind:
+            continue
+        place=clean(str(item.get("Location") or ""))
+        postcode=re.search(r"\b(\d{5})\b",place)
+        row=job(name,title,f"https://jobs.marche-international.com/Job/{key}/{slug}",
+                place if postcode else "",postcode[1] if postcode else "",kind)
+        row.update(city=re.sub(r".*\d{5}\s*","",place) or place,lat=geo[1],lon=geo[0])
+        yield row
+
+# NORDSEE (rexx) publishes every job in one Atom feed. Only entries naming a "Standort" with a
+# street and postcode have a verified workplace. The site has no robots.txt (it redirects).
+NORDSEE={"NORDSEE":"https://karriere.nordsee.com/de/rss_generator-rss0.php?unit=nordsee&lang=de"}
+
+def nordsee(name,body):
+    ns={"a":"http://www.w3.org/2005/Atom"}
+    root=ET.fromstring(body)
+    if not root.tag.endswith("feed"):
+        raise ValueError("NORDSEE feed format changed")
+    for entry in root.findall("a:entry",ns):
+        title=clean(entry.findtext("a:title",default="",namespaces=ns))
+        link=entry.find("a:link",ns)
+        url=link.get("href","") if link is not None else ""
+        summary=clean(entry.findtext("a:summary",default="",namespaces=ns))
+        where=re.search(r"Standort:\s*(?:[^,]{0,60},\s*)?([^,]{3,60}?),\s*(7[0-3]\d{3})\s+([A-ZÄÖÜ][\wäöüß .-]{1,40}?)\s*(?=\(|Arbeitszeit|Vergütung|$)",summary)
+        if not (where and url.startswith("https://karriere.nordsee.com/")) or exclude.search(title):
+            continue
+        kind=("Minijob" if re.search("mini.?job|geringfügig",title,re.I) else
+              "Aushilfe" if re.search("aushilf",title,re.I) else
+              "Teilzeit" if re.search("teilzeit",title+" "+summary,re.I) else None)
+        if kind:
+            yield dict(job(name,title,url,where[1].strip(),where[2],kind),city=where[3].strip())
+
+# JOIN company pages embed their jobs and offices as JSON. Only companies with one office in
+# the area qualify, so every job has that office as its workplace.
+JOIN={"ISOPI":"https://join.com/companies/isopi",
+      "Stuttgarterfeen Catering":"https://join.com/companies/stuttgarterfeen-catering"}
+
+def join_page(name,body):
+    m=re.search(r'<script[^>]*id="island-page-data"[^>]*>(.*?)</script>',body,re.S)
+    if not m:
+        raise ValueError("JOIN page format changed")
+    page=json.loads(m[1]).get("pageData") or {}
+    company=page.get("company") or {}
+    offices=company.get("offices") or []
+    if len(offices)!=1 or not re.fullmatch(r"7[0-3]\d{3}",str(offices[0].get("postalCode") or "")):
+        return
+    office=offices[0]
+    street=clean(f'{office.get("streetName") or ""} {office.get("streetNumber") or ""}')
+    domain=str(company.get("domain") or urlsplit(JOIN[name]).path.rsplit("/",1)[-1])
+    for item in (page.get("jobs") or {}).get("items") or []:
+        title=clean(str(item.get("title") or ""))
+        contract=str((item.get("employmentType") or {}).get("name") or "")
+        city=(item.get("city") or {}).get("cityName") or ""
+        if not item.get("idParam") or exclude.search(title) or city!=office.get("cityName"):
+            continue
+        forms=title+" "+contract
+        kind=("Minijob" if re.search("mini.?job|geringfügig",forms,re.I) else
+              "Student" if re.search("werkstudent|student",forms,re.I) else
+              "Aushilfe" if re.search("aushilf",forms,re.I) else
+              "Teilzeit" if re.search("teilzeit|part.?time",forms,re.I) else None)
+        if kind:
+            yield dict(job(name,title,f"https://join.com/companies/{domain}/{item['idParam']}",street,
+                           str(office["postalCode"]),kind),city=city)
+
 def refresh_family(group,offline,notify=None):
     result=[]
     paused=False
@@ -194,7 +285,7 @@ def refresh_family(group,offline,notify=None):
         status="saved" if offline else "platform paused, saved"
         if not (offline or paused):
             try:
-                parse=personio if name in FEEDS else softgarden if name in SG else sg_feed if name in SGFEEDS else parse_page
+                parse=personio if name in FEEDS else softgarden if name in SG else sg_feed if name in SGFEEDS else marche if name=="Marché" else nordsee if name in NORDSEE else join_page if name in JOIN else parse_page
                 rows=list(parse(name,get(url)))
                 save(path,rows)
                 status="checked"
@@ -209,11 +300,11 @@ def refresh_family(group,offline,notify=None):
 def extra_rows(offline=False,notify=None):
     from agency import refresh_agency
     # softgarden list and feed sites share one pacing lane, so they run one after another.
-    families=[{n:u} for n,u in PAGES.items()]+[FEEDS,{**SG,**SGFEEDS}]
+    families=[{n:u} for n,u in PAGES.items()]+[FEEDS,{**SG,**SGFEEDS},NORDSEE,JOIN]
     with ThreadPoolExecutor(max_workers=4) as pool:
         agency=pool.submit(refresh_agency,offline,notify)
         rows=[row for result in pool.map(lambda g:refresh_family(g,offline,notify),families) for row in result]
         return rows+agency.result()
 
-allowed_hosts.update(urlsplit(u).hostname for u in {**PAGES,**FEEDS,**SG,**SGFEEDS}.values())
+allowed_hosts.update(urlsplit(u).hostname for u in {**PAGES,**FEEDS,**SG,**SGFEEDS,**NORDSEE,**JOIN}.values())
 

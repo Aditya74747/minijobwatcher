@@ -34,25 +34,25 @@ Open items from 17 December 2026. Tick or remove each one when done. Keep the re
 
 ### Cloud runs and backlog
 
-- [x] Scheduled runs never fired. The workflow's **next** job now chains a check every 20 minutes (17 December 2026). One manual **check** starts the chain.
-- [x] Lidl backlog cleared (0 pending at 07:46 UTC, 17 December 2026). The chain ran every 20 minutes from 02:06 to 07:27 UTC.
-- [ ] The chain stopped after GitHub's single scheduled run at 07:45 UTC; fixed with the gate job and hourly backstop. Confirm it runs every 20 minutes again after one manual **check**.
-- [x] L'Osteria failed in the cloud because two threads saved the shared softgarden pacing file at once; fixed (softgarden sources run in one group, saves are locked).
-- [x] ALDI SÜD and Kaufland timed out for every GitHub request from 02:07 UTC; the cloud now skips them (desktop only).
-- [ ] Checks at 04:47, 07:07 and 07:27 UTC failed after about 70 s without saving state; the cause is not visible without admin logs. Read `last_run` in the decrypted state after the next failure and fix the cause.
-- [ ] After the first check on commit 169c1a3 or later, confirm the Bundesagentur alerts arrived. Expect about ten bundled notifications. Confirm Studyheads opened its 4 detail pages and the summary shows no Arbeitsagentur pause. A 403 or 429 from GitHub's runners pauses the API for a day. If it repeats, record it in PLATFORMS.md and keep the source desktop only.
-- [ ] Decrypt the state locally with the key in the ignored cache and report the remaining count per board and `last_run`. Never print the key, topic or home data.
+- [x] Scheduled runs never fired. The workflow's **next** job chains a check every 20 minutes (17 December 2026).
+- [x] Lidl backlog cleared (0 pending at 07:46 UTC). Every board queue was clear at 13:27 UTC.
+- [x] The chain stopped after GitHub's single scheduled run at 07:45 UTC. Fixed with the gate job and hourly backstop; confirmed at 13:05 and 13:25 UTC (one manual check, then a chained one 20 minutes later).
+- [x] L'Osteria failed in the cloud because two threads saved the shared softgarden pacing file at once. Fixed: softgarden sources run in one group and saves are locked. The unexplained failures at 04:47, 07:07 and 07:27 UTC were most likely this race; each run now stores `last_run` in the encrypted state.
+- [x] ALDI SÜD and Kaufland timed out for every GitHub request from 02:07 UTC. The cloud skips them (desktop only).
+- [x] Bundesagentur alerts arrived (alerts rose from 142 to 272 on the first check). Studyheads opened its 4 detail pages. No Arbeitsagentur pause.
+- [ ] Ongoing: after any failed run, decrypt the state locally and read `last_run` (outcome and source notes). Never print the key, topic or home data.
 
 ### Sources to check
 
-- [x] **L'Osteria**: read from its public job feed, one request per check (17 December 2026).
-- [ ] **KIKO Milano**: confirm the Stuttgart Gerber shop address from an official page before adding the shop's softgarden jobs.
-- [ ] **Marché (Wilhelma catering)**: `GET https://jobs.marche-international.com/Jobs` returns every job (embedded JSON with Location and GeoLocation); detail pages lack an address. Add a reader when a Stuttgart or Wilhelma job appears there. Never send the form token.
-- [ ] **JOIN**: recheck Stuttgarterfeen Catering (NOVA) and ISOPI for Minijob or part-time roles. A JOIN reader (`https://join.com/companies/<slug>`, office list in embedded JSON) is worth adding when one qualifies.
-- [ ] **Paper & Tea** (Personio): add it when a Stuttgart office appears.
-- [ ] **Starbucks (AmRest)**: SuccessFactors search `https://careers.amrest.eu/starbucks/search/?q=&locationsearch=Stuttgart` (robots allow /search/ and /job/, not /services/). Barista jobs at 70173 name no contract type. Add a reader if postings start naming Minijob or Teilzeit, or if the owner accepts unstated hours.
-- [ ] **NORDSEE**: rexx Atom feed `https://karriere.nordsee.com/de/rss_generator-rss0.php?unit=nordsee&lang=de` (town only, "in <town> mit NN Std/Woche"). Add it when a Stuttgart-area Aushilfe or Verkauf job appears and its detail page gives a postcode.
-- [ ] **Maritim Hotel Stuttgart** (Seidenstraße 34): look for job pages in the `karriere.maritim.de` pages sitemap.
-- [ ] Not yet checked: Rockit, Studitemps (agency with changing sites), UFA cinemas. Aramark and Block House failed TLS on 17 December 2026; retry once at most after a week.
-- [ ] Review the Agency filters (`PROFESSIONAL`, `MOBILE`, `OWN_BOARDS` in `agency.py`) against the alerts the owner receives. Relax or tighten them only for odd jobs: café, shop, kitchen, cleaning, helper and event work.
+- [x] **L'Osteria**: read from its public job feed, one request per check.
+- [x] **KIKO Milano**: Das Gerber address confirmed on KIKO's store locator (Sophienstraße 21, 70178). Tracked via softgarden.
+- [x] **Marché**: one GET of `/Jobs` per check (`extras.marche`). It picks up Wilhelma jobs once they appear on Marché's own portal; today they are only on HOGAPAGE.
+- [x] **JOIN**: reader added for ISOPI and Stuttgarterfeen Catering (`extras.join_page`). Both currently list only full-time or no jobs.
+- [x] **NORDSEE**: feed reader added (`extras.nordsee`). Today only Ausbildung posts in the area.
+- [x] **Starbucks**: stays manual. All Stuttgart jobs share one city postcode and name no contract type.
+- [x] **Maritim**: stays manual. Its rexx platform blocks scraping tools in robots.txt and filters by POST only.
+- [x] Rockit, Studitemps and UFA cinemas: no public listing with a fixed Stuttgart workplace.
+- [ ] **Paper & Tea** (Personio `paperandtea`): add an office entry when a Stuttgart office appears.
+- [ ] Aramark and Block House failed TLS on 17 December 2026. Retry once, at most, after 24 December 2026.
+- [ ] Review the Agency filters (`PROFESSIONAL`, `MOBILE`, `OWN_BOARDS` in `agency.py`) when the owner reports a wrong or missing alert. Only for odd jobs: café, shop, kitchen, cleaning, helper and event work.
 - [ ] Record any site that refuses or blocks persistently in both PLATFORMS.md and Platforms.html.

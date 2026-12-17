@@ -119,6 +119,77 @@ class LocalTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             list(sg_feed("L'Osteria","{}"))
 
+    def test_marche_odd_jobs_with_venue_coordinates(self):
+        from extras import marche
+        def item(i,title,sub="",geo=(9.2055,48.8045)):
+            return {"Id":i,"Title":title,"SubTitle":sub,"Location":"Stuttgart Wilhelma","UrlEncodedTitle":"x",
+                    "GeoLocation":{"type":"Point","coordinates":list(geo)} if geo else None}
+        jobs=[item(1,"Kioskverkäufer (m/w/d)","in Teilzeit, Saison März bis Oktober"),
+              item(2,"Koch (m/w/d)","in Teilzeit"),item(3,"Servicekraft (m/w/d)","in Teilzeit",geo=None),
+              item(4,"Studentische Aushilfe Service (m/w/d)")]
+        page='window.jobMap = new JobMap(\n L.map("job-map"),\n '+json.dumps(jobs)+', {});'
+        rows=list(marche("Marché",page))
+        self.assertEqual([(r["title"],r["kind"],r["lat"]) for r in rows],
+                         [("Kioskverkäufer (m/w/d)","Teilzeit",48.8045),("Studentische Aushilfe Service (m/w/d)","Student",48.8045)])
+        self.assertEqual(rows[0]["url"],"https://jobs.marche-international.com/Job/1/x")
+        with self.assertRaises(ValueError):
+            list(marche("Marché","<html></html>"))
+
+    def test_nordsee_needs_a_named_location(self):
+        from extras import nordsee
+        def entry(title,summary):
+            return (f'<entry><title>{title}</title><link href="https://karriere.nordsee.com/de/x-de-j1.html"/>'
+                    f'<summary type="html">{summary}</summary></entry>')
+        feed=('<feed xmlns="http://www.w3.org/2005/Atom">'
+              +entry("Aushilfe Verkauf Restaurant (m/w/d) 8 Std./Woche","in Stuttgart Standort: Königstraße 1, 70173 StuttgartArbeitszeit: 8 Std./Woche")
+              +entry("Mitarbeiter Verkauf (m/w/d) in Teilzeit","in Stuttgart")
+              +entry("Schichtleiter Restaurant (m/w/d)","Standort: Königstraße 1, 70173 Stuttgart Arbeitszeit: 30 Std.")
+              +entry("Mitarbeiter Verkauf (m/w/d) in Teilzeit","Standort: Leopoldstraße 82, 80802 München Arbeitszeit")
+              +'</feed>')
+        rows=list(nordsee("NORDSEE",feed))
+        self.assertEqual([(r["street"],r["postcode"],r["city"],r["kind"]) for r in rows],
+                         [("Königstraße 1","70173","Stuttgart","Aushilfe")])
+
+    def test_join_single_office_part_time_only(self):
+        from extras import join_page
+        def page(jobs,offices=1):
+            office={"streetName":"Schloßplatz","streetNumber":"2","postalCode":"70173","cityName":"Stuttgart"}
+            data={"pageData":{"company":{"domain":"isopi","offices":[office]*offices},
+                              "jobs":{"items":jobs}}}
+            return '<script type="application/json" id="island-page-data">'+json.dumps(data)+'</script>'
+        def item(title,kind):
+            return {"idParam":"1-x","title":title,"employmentType":{"name":kind},"city":{"cityName":"Stuttgart"}}
+        jobs=[item("Barista (m/w/d)","Employee"),item("Servicekraft (m/w/d)","Mini-job"),item("Service Teilzeit","Employee")]
+        rows=list(join_page("ISOPI",page(jobs)))
+        self.assertEqual([(r["kind"],r["street"],r["url"]) for r in rows],
+                         [("Minijob","Schloßplatz 2","https://join.com/companies/isopi/1-x"),
+                          ("Teilzeit","Schloßplatz 2","https://join.com/companies/isopi/1-x")])
+        self.assertEqual(list(join_page("ISOPI",page(jobs,offices=2))),[])
+        with self.assertRaises(ValueError):
+            list(join_page("ISOPI","<html></html>"))
+
+    def test_kiko_gerber_branch(self):
+        from extras import softgarden
+        row='<div class="matchElement" id="job_id_{0}"><a href="/job/{0}/x">{1}</a><span class="location-view-item">Stuttgart</span></div>'
+        page=row.format(1,"Sales Assistant (m/w/d) Teilzeit Stuttgart Gerber")
+        rows=list(softgarden("KIKO Milano",page))
+        self.assertEqual([(r["street"],r["postcode"],r["kind"]) for r in rows],[("Sophienstraße 21","70178","Teilzeit")])
+
+    def test_missing_robots_means_no_rules(self):
+        import boards, urllib.error, tempfile, pathlib
+        from polite_http import FetchError
+        def fake(url,timeout=22):
+            if url.endswith("/robots.txt"):
+                try:
+                    raise urllib.error.HTTPError(url,301,"Moved",{},None)
+                except urllib.error.HTTPError as e:
+                    raise FetchError("redirect") from e
+            return "<feed/>"
+        with tempfile.TemporaryDirectory(dir=ROOT/"cache") as d, \
+             patch.object(boards,"CACHE",pathlib.Path(d)), patch.object(boards.http,"get_text",side_effect=fake), \
+             patch.object(boards.time,"sleep"), patch.dict(boards.__dict__,{"allowed_hosts":{"karriere.nordsee.com"}}):
+            self.assertEqual(boards.get("https://karriere.nordsee.com/de/feed"),"<feed/>")
+
     def test_thomas_sabo_store_only(self):
         from extras import personio
         item="<position><office>{}</office><schedule>part-time</schedule><name>Stuttgart | Sales Associate (m/w/d)</name><id>7</id></position>"

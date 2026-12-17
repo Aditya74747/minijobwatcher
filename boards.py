@@ -117,7 +117,15 @@ def get(url):
                 save(path,site)
             raise
     if site.get("checked",0)<time.time()-86400:
-        robots=visit("https://"+host+"/robots.txt",10)
+        try:
+            robots=visit("https://"+host+"/robots.txt",10)
+        except Exception as exc:
+            # RFC 9309: a missing robots.txt (4xx) means no rules. A redirect is not followed,
+            # and here it led to a web page (NORDSEE), so it also means no rules. Refusals
+            # (401, 403, 429) and server errors still pause the host in visit().
+            if getattr(exc.__cause__,"code",None) not in (301,302,307,308,404,410):
+                raise
+            robots=""
         if "<html" in robots.lower():
             raise ValueError("Unclear site rules")
         site.update(checked=time.time(),robots=robots)
