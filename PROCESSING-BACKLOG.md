@@ -46,6 +46,9 @@ Open items from 17 December 2026. Tick or remove each one when done. Keep the re
 - [ ] **Marché (Wilhelma catering)**: `GET https://jobs.marche-international.com/Jobs` returns every job (embedded JSON with Location and GeoLocation); detail pages lack an address. Add a reader when a Stuttgart or Wilhelma job appears there. Never send the form token.
 - [ ] **JOIN**: recheck Stuttgarterfeen Catering (NOVA) and ISOPI for Minijob or part-time roles. A JOIN reader (`https://join.com/companies/<slug>`, office list in embedded JSON) is worth adding when one qualifies.
 - [ ] **Paper & Tea** (Personio): add it when a Stuttgart office appears.
-- [ ] Not yet checked: Maritim (d.vinci), Aramark at MHP Arena, Manufactum Brot & Butter, Studitemps, Rockit, Block House, Vapiano, Starbucks/AmRest, Backwerk, Kamps, Ditsch, Le Crobag, Nordsee and cinemas. Check robots.txt first. Send at most a few requests per host, 15 seconds apart. Never retry after a refusal.
+- [ ] **Starbucks (AmRest)**: SuccessFactors search `https://careers.amrest.eu/starbucks/search/?q=&locationsearch=Stuttgart` (robots allow /search/ and /job/, not /services/). Barista jobs at 70173 name no contract type. Add a reader if postings start naming Minijob or Teilzeit, or if the owner accepts unstated hours.
+- [ ] **NORDSEE**: rexx Atom feed `https://karriere.nordsee.com/de/rss_generator-rss0.php?unit=nordsee&lang=de` (town only, "in <town> mit NN Std/Woche"). Add it when a Stuttgart-area Aushilfe or Verkauf job appears and its detail page gives a postcode.
+- [ ] **Maritim Hotel Stuttgart** (Seidenstraße 34): look for job pages in the `karriere.maritim.de` pages sitemap.
+- [ ] Not yet checked: Rockit, Studitemps (agency with changing sites), UFA cinemas. Aramark and Block House failed TLS on 17 December 2026; retry once at most after a week.
 - [ ] Review the Agency filters (`PROFESSIONAL`, `MOBILE`, `OWN_BOARDS` in `agency.py`) against the alerts the owner receives. Relax or tighten them only for odd jobs: café, shop, kitchen, cleaning, helper and event work.
 - [ ] Record any site that refuses or blocks persistently in both PLATFORMS.md and Platforms.html.

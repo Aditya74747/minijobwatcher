@@ -14,7 +14,10 @@ Reviewed 17 December 2026. Manual sources can show other cities, expired offers 
 | [STUDENTpartout](https://www.studentpartout.de/jobs/sp-stuttgart) | Catering, conferences, hotels and event help. Check each assignment address. The job data reviewed gave the agency office rather than the assignment site, so it stays manual. |
 | [Eventteam](https://www.eventteam.de/de/eventjobs/jobs-in-stuttgart) | Musical theatre, cloakroom and ushering. Check whether a concrete shift or a general application is offered. |
 | [HOGAPAGE](https://www.hogapage.de/jobs/) | Hospitality job board. Adverts checked had expired and no workplace data. Manual use only. |
-| [Maritim, Aramark (MHP Arena) and Manufactum Brot & Butter](https://www.google.com/search?q=Minijob+Stuttgart+Maritim+OR+Aramark+OR+Manufactum) | Hotel bar, stadium catering and café Minijobs seen in search results 17 December 2026. Not yet checked; look on each employer’s career page. |
+| [Starbucks (AmRest)](https://careers.amrest.eu/starbucks/search/?q=&locationsearch=Stuttgart) | Barista jobs at Königstraße and Königsbau Passagen (70173). The postings name no contract type, so they are not tracked yet. Ask about Minijob or part-time hours. |
+| [NORDSEE](https://karriere.nordsee.com/de/) | Restaurant sales and Aushilfe jobs in a public feed, but only Ausbildung posts in the Stuttgart area on 17 December 2026 and the town only as workplace. |
+| [Maritim Hotel Stuttgart](https://karriere.maritim.de/) | Minijobs in bar, washing-up, breakfast and banquet service at Seidenstraße 34 seen in search results. No machine-readable job list found yet. |
+| [Manufactum Brot & Butter](https://www.manufactum.de/) | Service Minijob at Lautenschlagerstraße 16 seen only on commercial job boards. No career portal found. |
 | [Messe Stuttgart](https://www.messe-stuttgart.de/amb/anreise-aufenthalt/anfahrt/mit-dem-nahverkehr/) | Check the venue and entrance for exhibition work. Route estimates use Flughafen/Messe. |
 
 ## Household, care and other work
@@ -61,6 +64,8 @@ Reviewed 17 December 2026. Manual sources can show other cities, expired offers 
 | Universität Stuttgart ILH | The site rules file returned 404. No automated check. |
 | SG Stern, Schöffel LOWA, peepz, Pafory and Gepp's Food | Public XML feeds returned 404 at the addresses checked. |
 | Clinton and HAEVG | Clinton's Stuttgart Aushilfe gave no street or postcode. HAEVG listed only an open application. Reviewed 17 December 2026. |
+| Aramark and Block House | Their career sites failed the secure connection (TLS handshake) on 17 December 2026. Not retried. Aramark’s MHP Arena helper jobs appeared only on commercial job boards. |
+| BackWerk, Kamps, Ditsch, Le Crobag and Stuttgart cinemas | No career portal or Stuttgart posting found on 17 December 2026. |
 | Morgengold and Trademarketing Service | Flyer rounds and shelf filling across several towns. No single verified workplace. |
 | KIKO Milano | Stuttgart Gerber role gave no street or postcode in its job data. Floater roles have no fixed workplace. Reviewed 17 December 2026. |
 | JOIN (ISOPI café) and Marché (Wilhelma catering) | ISOPI at Schloßplatz 2 lists only roles marked full-time. Marché’s portal (jobs.marche-international.com/Jobs, one GET with all 24 jobs, `?filter=` search) had no Stuttgart job on 17 December 2026; its Wilhelma roles (kiosk, kitchen help, Belvedere service, Pragstraße 9) were only on HOGAPAGE. Watch both by hand. |
