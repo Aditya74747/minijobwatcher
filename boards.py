@@ -33,6 +33,8 @@ sources = {
     "Kaufland": "https://jobs.kaufland.com/search/?q=&locationsearch=Stuttgart&startrow=25",
     # Student staffing agency. Each posting names its own work postcode.
     "Studyheads": "https://studyheads.de/sitemap.xml",
+    # Drugstore chain. The index points to a vacancies sitemap whose links name the town.
+    "Rossmann": "https://jobs.rossmann.de/sitemap.xml",
 }
 allowed_hosts = {urlsplit(u).hostname for u in sources.values()}
 towns = ("stuttgart", "fellbach", "ludwigsburg", "kornwestheim", "waiblingen",
@@ -167,6 +169,11 @@ def page_links(name,src):
                           street="Mailänder Platz 7",city="Stuttgart",postcode="70173",expires=""))
         save(path,results)
         return results
+    if src.endswith(".xml") and "<sitemapindex" in text:
+        child=re.search(r"<loc>([^<]*sitemap=vacancies[^<]*)</loc>",text)
+        if not child:
+            raise ValueError("No vacancies sitemap in the index")
+        text=get(html.unescape(child[1]))
     if src.endswith(".xml"):
         for segment in text.split("<url>")[1:]:
             match=re.search(r"<loc>(.*?)</loc>",segment)
@@ -175,7 +182,7 @@ def page_links(name,src):
             u=html.unescape(match[1]).split("?")[0]
             slug=unquote(urlsplit(u).path).lower()
             local=studyheads_area if name=="Studyheads" else area
-            if "/jobs/" not in slug or not local.search(slug):
+            if not ("/jobs/" in slug or "/stellenanzeige/" in slug) or not local.search(slug):
                 continue
             mod=re.search(r"<lastmod>([\d-]+)",segment)
             links[u]=mod[1] if mod else ""

@@ -232,6 +232,41 @@ class LocalTests(unittest.TestCase):
         self.assertIsNone(details("Berlin","71065"))
         self.assertIsNone(details("Sindelfingen","10115"))
 
+    def test_apetito_canteens_with_contract_codes(self):
+        from extras import apetito
+        def vac(title,codes,loc):
+            return {"schedule":{c:True for c in codes},"location":{loc:True},
+                    "listItemMarkup":f'<a href="/stellenangebot/x-{loc}"></a><h3>{title}</h3>'}
+        data={"location":{"1":{"name":"Doris-Leibinger-Schule","zip":"71254","city":"Ditzingen","latitude":48.82,"longitude":9.06},
+                          "2":{"name":"Dresden","zip":"01108","city":"Dresden","latitude":51.1,"longitude":13.7}},
+              "vacancy":{"a":vac("Küchenkraft Schulmensa",["8"],"1"),"b":vac("Koch (m/w/d)",["2"],"1"),
+                         "c":vac("Küchenkraft",["1"],"1"),"d":vac("Küchenkraft",["2"],"2")}}
+        rows=list(apetito("apetito catering",json.dumps(data)))
+        self.assertEqual([(r["title"],r["kind"],r["postcode"],r["lat"]) for r in rows],[("Küchenkraft Schulmensa","Minijob","71254",48.82)])
+
+    def test_decathlon_sitemap_slugs(self):
+        from extras import decathlon
+        base="https://joinus.decathlon-karriere.de/de/annonce/"
+        sm="<urlset>"+"".join(f"<url><loc>{base}{s}</loc></url>" for s in
+             ["3731753-verkaufer-mwx-minijob-71634-ludwigsburg","4201617-fachberater-fahrrader-71634-ludwigsburg",
+              "1-teamleiter-mwx-teilzeit-70173-stuttgart","2-verkaufer-mwx-teilzeit-10115-berlin"])+"</urlset>"
+        rows=list(decathlon("Decathlon",sm))
+        self.assertEqual([(r["postcode"],r["city"],r["kind"],r["title"]) for r in rows],
+                         [("71634","Ludwigsburg","Minijob","Verkäufer (m/w/x) minijob")])
+
+    def test_rossmann_index_and_links(self):
+        import boards
+        index='<sitemapindex><sitemap><loc>https://jobs.rossmann.de/sitemap.xml?sitemap=vacancies&amp;cHash=abc</loc></sitemap></sitemapindex>'
+        urls=["https://jobs.rossmann.de/stellenanzeige/verkaeufer-m-w-d-teilzeit-am-standort-stuttgart-1-177397.html",
+              "https://jobs.rossmann.de/stellenanzeige/ausbildung-zum-kaufmann-am-standort-stuttgart-2-1.html",
+              "https://jobs.rossmann.de/stellenanzeige/verkaeufer-m-w-d-teilzeit-am-standort-berlin-3-2.html"]
+        sitemap="<urlset>"+"".join(f"<url><loc>{u}</loc></url>" for u in urls)+"</urlset>"
+        def fake(u):
+            return sitemap if "sitemap=vacancies&cHash=abc" in u else index
+        with patch.object(boards,"get",side_effect=fake),patch.object(boards,"save"):
+            rows=boards.page_links("Rossmann",boards.sources["Rossmann"])
+        self.assertEqual([r["url"] for r in rows],urls[:1])
+
     def test_thomas_sabo_store_only(self):
         from extras import personio
         item="<position><office>{}</office><schedule>part-time</schedule><name>Stuttgart | Sales Associate (m/w/d)</name><id>7</id></position>"

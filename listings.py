@@ -65,7 +65,7 @@ def parse(row,body):
         return None
     if "warenverr" in title.lower() and not re.search("minijob|geringf|teilzeit|woche|stunden",title+" "+desc,re.I):
         return None
-    place=re.sub(r"^\d{5}\s*","",place)
+    place=re.sub(r"^\d{5}\s*","",place).split(",")[0].strip()  # some sites put the street after the town
     if not place:
         return None
     hours=match(r"((?:\d{1,2}\s*(?:bis|[-–])\s*)?\d{1,2}\s*(?:Stunden|Std\.?)\s*(?:/|die |pro |in der )?\s*Woche)",title+" "+desc)

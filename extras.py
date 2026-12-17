@@ -391,6 +391,114 @@ def rsg(name,saved):
     stored["listed"]=time.time()
     save(cache,stored)
 
+def cached_details(name,host,candidates,limit=3):
+    """Open each local job's own page once a week for its JobPosting address and contract."""
+    cache=CACHE/("worksites-"+host+".json")
+    stored=read(cache,{})
+    remaining=limit
+    for link,title in candidates:
+        known=stored.get(link,{})
+        if known.get("time",0)<time.time()-7*86400 and remaining:
+            remaining-=1
+            try:
+                facts=job_details(get(link),title)
+            except Exception as exc:
+                if getattr(exc.__cause__,"code",None) not in (301,302,307,308,404,410):
+                    raise
+                facts=None
+            known=stored[link]={"time":time.time(),"facts":facts}
+            save(cache,stored)
+        details=known.get("facts")
+        if details:
+            item=job(name,title,link,*details[:3])
+            if len(details)>4 and details[4]:
+                item["city"]=details[4]
+            yield item
+
+# Aramark (onlyfy): stadium and event catering. List cards give title and town; the job's own
+# page gives the postcode (the stadium has no street on the page).
+ARAMARK={"Aramark":"https://aramark.onlyfy.jobs/de"}
+
+def aramark(name,first):
+    pages=[first]
+    for page in (2,3):
+        if len(re.findall(r'data-testid="job-card"',pages[-1]))<10:
+            break
+        pages.append(get(ARAMARK[name]+"?page="+str(page)))
+    candidates=[]
+    for body in pages:
+        if 'data-testid="job-card"' not in body and "jobsData" not in body:
+            raise ValueError("onlyfy list format changed")
+        for card in re.findall(r'<a[^>]*data-testid="job-card".*?</a>',body,re.S):
+            title=html.unescape(re.search(r'aria-label="([^"]*)"',card)[1])
+            href=re.search(r'href="(/de/job/[a-z0-9]+)',card)
+            info=clean(re.search(r'data-testid="job-more-info"[^>]*>(.*?)</',card,re.S)[1]) if 'job-more-info' in card else ""
+            town=info.split("|")[0].strip()
+            if href and AREA_TOWNS.match(town) and role.search(title+" "+info) and not exclude.search(title):
+                candidates.append(("https://aramark.onlyfy.jobs"+href[1],clean(title)))
+    yield from cached_details(name,"aramark.onlyfy.jobs",candidates)
+
+# Gepp's Food: Personio HTML board (its XML feed is switched off). Office is in the job's meta line.
+GEPPS={"Gepp's Food":"https://gepps-food-gmbh.jobs.personio.de/"}
+
+def gepps(name,body):
+    if "job-box" not in body:
+        raise ValueError("Personio board format changed")
+    candidates=[]
+    for href,block in re.findall(r'<a[^>]*job-box[^>]*href="(/job/\d+)"[^>]*>(.*?)</a>',body,re.S):
+        title=clean(re.search(r'jb-title[^>]*>(.*?)</h3>',block,re.S)[1]) if "jb-title" in block else ""
+        meta=" | ".join(clean(x) for x in re.findall(r'<span class="page_jobMetaText[^"]*"[^>]*>(.*?)</span>',block,re.S))
+        if AREA_TOWNS.search(title+" "+meta) and role.search(title+" "+meta) and not re.search("initiativ",title,re.I) and not exclude.search(title):
+            candidates.append(("https://gepps-food-gmbh.jobs.personio.de"+href,title))
+    yield from cached_details(name,"gepps-food-gmbh.jobs.personio.de",candidates)
+
+# apetito catering: one JSON file with every vacancy, its schedule codes and the client site
+# (school or company canteen) with postcode and coordinates.
+APETITO={"apetito catering":"https://karriere.apetito-catering.de/map-data.json"}
+APETITO_MINI={"3","8"}
+APETITO_PART={"2","4","6","7","12"}
+
+def apetito(name,body):
+    data=json.loads(body)
+    if not isinstance(data,dict) or "vacancy" not in data or "location" not in data:
+        raise ValueError("apetito job data format changed")
+    places=data["location"]
+    for item in data["vacancy"].values():
+        codes={k for k,v in (item.get("schedule") or {}).items() if v}
+        kind="Minijob" if codes&APETITO_MINI else "Teilzeit" if codes&APETITO_PART else None
+        sites=[places.get(k) for k,v in (item.get("location") or {}).items() if v]
+        markup=str(item.get("listItemMarkup") or "")
+        link=re.search(r'href="(/stellenangebot/[^"]+)"',markup)
+        title=clean(re.search(r"<h3>(.*?)</h3>",markup,re.S)[1]) if "<h3>" in markup else ""
+        if not (kind and link and title) or len(sites)!=1 or not sites[0] or exclude.search(title) or MARCHE_SKILLED.search(title):
+            continue
+        site=sites[0]
+        if not re.fullmatch(r"7[0-3]\d{3}",str(site.get("zip") or "")) or site.get("latitude") is None:
+            continue
+        row=job(name,title,"https://karriere.apetito-catering.de"+link[1],clean(str(site.get("name") or "")),str(site["zip"]),kind)
+        row.update(city=clean(str(site.get("city") or "")),lat=site["latitude"],lon=site["longitude"])
+        yield row
+
+# Decathlon (Digital Recruiters): its sitemap names each job with title words, postcode and town.
+# The store's postcode is the workplace; there is one Decathlon store per postcode here.
+DECATHLON={"Decathlon":"https://joinus.decathlon-karriere.de/de/sitemap.xml"}
+
+def decathlon(name,body):
+    if "<urlset" not in body:
+        raise ValueError("Decathlon sitemap format changed")
+    for url in re.findall(r"<loc>\s*([^<\s]+)\s*</loc>",body):
+        m=re.search(r"/de/annonce/(\d+)-(.+)-(7[0-3]\d{3})-([a-z-]+)/?$",url)
+        if not m:
+            continue
+        words=m[2].replace("-"," ")
+        if exclude.search(words) or not role.search(words):
+            continue
+        kind=("Minijob" if "minijob" in words else "Student" if "student" in words else
+              "Aushilfe" if "aushilf" in words else "Teilzeit")
+        title=re.sub(r"\bmw[xd]\b","(m/w/x)",words).replace("verkaufer","Verkäufer").strip()
+        title=title[:1].upper()+title[1:]
+        yield dict(job(name,title,url,"",m[3],kind),city=m[4].replace("-"," ").title())
+
 def refresh_family(group,offline,notify=None):
     result=[]
     paused=False
@@ -400,7 +508,7 @@ def refresh_family(group,offline,notify=None):
         status="saved" if offline else "platform paused, saved"
         if not (offline or paused):
             try:
-                parse=personio if name in FEEDS else softgarden if name in SG else sg_feed if name in SGFEEDS else marche if name=="Marché" else nordsee if name in NORDSEE else join_page if name in JOIN else recruitee if name in RECRUITEE else teamtailor if name in TEAMTAILOR else parse_page
+                parse=personio if name in FEEDS else softgarden if name in SG else sg_feed if name in SGFEEDS else marche if name=="Marché" else nordsee if name in NORDSEE else join_page if name in JOIN else recruitee if name in RECRUITEE else teamtailor if name in TEAMTAILOR else aramark if name in ARAMARK else gepps if name in GEPPS else apetito if name in APETITO else decathlon if name in DECATHLON else parse_page
                 rows=list(rsg(name,rows)) if name in RSG else list(parse(name,get(url)))
                 save(path,rows)
                 status="checked"
@@ -415,11 +523,11 @@ def refresh_family(group,offline,notify=None):
 def extra_rows(offline=False,notify=None):
     from agency import refresh_agency
     # softgarden list and feed sites share one pacing lane, so they run one after another.
-    families=[{n:u} for n,u in PAGES.items()]+[FEEDS,{**SG,**SGFEEDS},NORDSEE,JOIN,RECRUITEE,TEAMTAILOR,RSG]
+    families=[{n:u} for n,u in PAGES.items()]+[{**FEEDS,**GEPPS},{**SG,**SGFEEDS},NORDSEE,JOIN,RECRUITEE,TEAMTAILOR,RSG,ARAMARK,APETITO,DECATHLON]
     with ThreadPoolExecutor(max_workers=4) as pool:
         agency=pool.submit(refresh_agency,offline,notify)
         rows=[row for result in pool.map(lambda g:refresh_family(g,offline,notify),families) for row in result]
         return rows+agency.result()
 
-allowed_hosts.update(urlsplit(u).hostname for u in {**PAGES,**FEEDS,**SG,**SGFEEDS,**NORDSEE,**JOIN,**RECRUITEE,**TEAMTAILOR,**RSG}.values())
+allowed_hosts.update(urlsplit(u).hostname for u in {**PAGES,**FEEDS,**SG,**SGFEEDS,**NORDSEE,**JOIN,**RECRUITEE,**TEAMTAILOR,**RSG,**ARAMARK,**GEPPS,**APETITO,**DECATHLON}.values())
 

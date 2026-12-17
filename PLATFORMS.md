@@ -68,7 +68,11 @@ Reviewed 17 December 2026. Manual sources can show other cities, expired offers 
 | dean&david, Coffee Fellows, Peter Pane and Kruschina | dean&amp;david’s store list had only a Stuttgart shift lead; Coffee Fellows’ d.vinci feed no longer exists; Peter Pane and Kruschina had no job pages. Reviewed 17 December 2026. |
 | City of Stuttgart, a&o Hostels and Wilhelma | Readable job lists (city RSS feed, Teamtailor, Wilhelma page) with no Minijob, Aushilfe or student role in Stuttgart on 17 December 2026. Check by hand for holiday and pool jobs. |
 | MEININGER, Motel One and Premier Inn | MEININGER uses Workday and Motel One SmartRecruiters, so neither is read; Premier Inn has no own feed. Motel One Bad Cannstatt has posted Minijobs; check by hand. |
-| Aramark, Gepp’s Food and Lush | Aramark’s onlyfy board lists an MHP Arena stadium Aushilfe without an open/closed flag; Gepp’s Personio feed is switched off (its Königsbau Passagen Aushilfe is on its HTML board); Lush posts only on job boards. |
+| Flughafen Stuttgart, SSB, Universität Hohenheim and Stage theatres | Readable lists checked 17 December 2026: the airport listed only full-time jobs, SSB’s student jobs were engineering and web roles, Hohenheim mostly research posts, and the Stage theatres apply through Workday with no odd job in Stuttgart. |
+| in.Stuttgart, VfB Stuttgart, HdM and Theaterhaus | in-stuttgart.de now redirects to an unrelated site; the VfB jobs page returned 404; HdM uses the JobTeaser portal; Theaterhaus listed one technical job. |
+| Rauschenberger Catering, FitX and clever fit | Rauschenberger’s job pages carry no date or open flag and event work has no fixed site; FitX lists no Stuttgart studio; clever fit is franchise-run without a central feed. |
+| dm, Sodexo and Eurest | Their Stuttgart Minijobs appear on the Bundesagentur feed, which is already read. |
+| Depot, TEDi, Lush and Søstrene Grene | Depot’s site timed out (not retried); TEDi has no sitemap; Lush’s public board lists only US and Canada jobs; Søstrene Grene listed no Stuttgart job. |
 | Morgengold and Trademarketing Service | Flyer rounds and shelf filling across several towns. No single verified workplace. |
 | Paper & Tea, Butlers, Vapiano and Messe Stuttgart | No current Stuttgart office or student role in the public feeds reviewed. |
 | iFixit, Midea Europe, Casualfood and Merkur | No matching location and casual contract in the feeds reviewed. |
@@ -106,6 +110,11 @@ Reviewed 17 December 2026. Manual sources can show other cities, expired offers 
 | [McPaper](https://mcpaper.softgarden.io/de/vacancies) | Stationery shops in Sindelfingen, Leonberg and other nearby towns via softgarden; each job’s page gives the shop address |
 | [Hans im Glück](https://hans-im-glueck-eigenbetriebe.softgarden.io/de/vacancies) | Burger restaurants via softgarden. Only jobs whose page names a part-time, Aushilfe or Minijob contract and a work address count |
 | [Five Guys](https://jobs.fiveguys.de/jobs) | Burger restaurants via a Teamtailor feed with each job’s street and postcode, one request per check |
+| [Decathlon](https://joinus.decathlon-karriere.de/de/) | Sports stores in Stuttgart, Ludwigsburg, Waiblingen and Plochingen. One sitemap request per check; each link names the job, store postcode and town |
+| [Rossmann](https://jobs.rossmann.de/) | Drugstores. The vacancies sitemap is pre-filtered by town; each local job’s page gives the store address |
+| [apetito catering](https://karriere.apetito-catering.de/) | School and company canteen kitchen jobs (Minijob and Teilzeit) from one public data file with the site’s postcode and coordinates |
+| [Aramark](https://aramark.onlyfy.jobs/de) | Stadium and event catering (MHP Arena Aushilfe) via onlyfy; the job page gives the postcode |
+| [Gepp’s Food](https://gepps-food-gmbh.jobs.personio.de/) | Delicatessen shops via its Personio job page (the XML feed is off); each job page gives the shop address |
 | [L’Osteria](https://losteria.career.softgarden.de/jobs.feed.json) | Restaurant service, bar and kitchen. One request per check reads its public job feed (jobs.feed.json) with every job's address. Only part-time, Aushilfe or Minijob roles in the 70xxx–73xxx area count |
 | [Bundesagentur für Arbeit](https://www.arbeitsagentur.de/jobsuche/) | Public Jobbörse search API (rest.arbeitsagentur.de, documented as bundesAPI/jobsuche-api), Minijobs and part-time Aushilfe within 20 km, direct employers only (no temp agencies or private recruiters). Odd jobs only: office, medical, trade and other professional roles, roles without a fixed workplace and employers already read from their own boards are dropped. The API host answers robots.txt with 403, which RFC 9309 treats as no published rules; the website itself is never requested. Up to 16 requests per check, 10 s apart |
 | [Pepco](https://pepco.jobs.personio.de/) | Discount store at Milaneo via Personio |
