@@ -267,6 +267,31 @@ class LocalTests(unittest.TestCase):
             rows=boards.page_links("Rossmann",boards.sources["Rossmann"])
         self.assertEqual([r["url"] for r in rows],urls[:1])
 
+    def test_wlb_student_postings_only(self):
+        from extras import parse_page
+        link='<li><a href="/fileadmin/Inhalte/PDFs/6_%C3%9Cber_uns/Stellenangebote/{0}.pdf" class="link-download">{1}</a></li>'
+        page=("<ul>"+link.format("a","studentische Aushilfskräfte (m/w/d) für Empfang und Information")
+              +link.format("b","eine Verwaltungssachbearbeitung (m/w/d) in Teilzeit (40 %)")
+              +link.format("c","Hilfskräfte (m/w/d) für die Verpackung")+"</ul>")
+        rows=list(parse_page("WLB",page))
+        self.assertEqual([(r["kind"],r["postcode"]) for r in rows],[("Student","70173"),("Aushilfe","70173")])
+        self.assertTrue(rows[0]["url"].startswith("https://www.wlb-stuttgart.de/fileadmin/"))
+
+    def test_sostrene_and_bauhaus(self):
+        from extras import sostrene, bauhaus
+        from urllib.parse import quote
+        vac=('{{\\"title\\":\\"{0}\\",\\"titleAsUrl\\":\\"a\\",\\"talentPool\\":false,\\"deadline\\":\\"2026-12-31T22:59:00Z\\",'
+             '\\"department\\":\\"x\\",\\"location\\":\\"{1}\\",\\"shortId\\":\\"n5kocc\\"}}')
+        page=vac.format("Aushilfe Verkauf Ludwigsburg (m/w/d)","Wilhelmstr. 26, 71638, Ludwigsburg, Germany")+vac.format(
+            "Aushilfe Verkauf","Multergasse 22, 9000, St. Gallen, Switzerland")
+        rows=list(sostrene("Søstrene Grene",page))
+        self.assertEqual([(r["street"],r["postcode"],r["city"],r["expires"]) for r in rows],
+                         [("Wilhelmstr. 26","71638","Ludwigsburg","2026-12-31")])
+        base="https://bewerben.bauhaus.info/job/"
+        sm="<urlset>"+"".join(f"<url><loc>{base}{quote(s)}/1/</loc></url>" for s in
+             ["Stuttgart-Möhringen-Werkstudent-Studentische-Aushilfe-(mwd)-70565","Stuttgart-Möhringen-Praktikant-(mwd)-70565"])+"</urlset>"
+        self.assertEqual([(r["postcode"],r["kind"]) for r in bauhaus("Bauhaus",sm)],[("70565","Student")])
+
     def test_thomas_sabo_store_only(self):
         from extras import personio
         item="<position><office>{}</office><schedule>part-time</schedule><name>Stuttgart | Sales Associate (m/w/d)</name><id>7</id></position>"

@@ -6,7 +6,7 @@ import time
 from listings import posting
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
-from urllib.parse import urlsplit, urljoin
+from urllib.parse import urlsplit, urljoin, unquote
 from boards import CACHE, allowed_hosts, clean, get, read, save, exclude, role
 
 PAGES = {
@@ -16,6 +16,8 @@ PAGES = {
     "Schülerhilfe": "https://www.schuelerhilfe.de/standorte/stuttgart-nachhilfe/jobs/",
     # Wilhelma catering and other venues. One page lists every job with its venue coordinates.
     "Marché": "https://jobs.marche-international.com/Jobs",
+    # Württembergische Landesbibliothek: postings are PDFs linked from its staff page.
+    "WLB": "https://www.wlb-stuttgart.de/ueber-uns/personal",
 }
 OFFICES = {
     "FITSEVENELEVEN": ("fitseveneleven", "40 - Club Stuttgart Feuerbach", "Grazer Str. 22", "70469"),
@@ -56,6 +58,14 @@ def parse_page(name,body):
                 yield job(name,match[1]+" · "+branch,url+"#"+match[1]+"-"+branch,street,pc,kind)
     elif name=="VELS" and re.search(r"Routenbau.{0,70}Minijob",page,re.I):
         yield job(name,"Routenbau · Bouldern · Level 6",url,"Handwerkstraße 21","70565","Minijob")
+    elif name=="WLB":
+        # Address from the library's own page (Konrad-Adenauer-Straße 10, checked 17 December 2026).
+        for href,label in re.findall(r'<a href="(/fileadmin/[^"]*/Stellenangebote/[^"]+\.pdf)"[^>]*>(.*?)</a>',body,re.S):
+            title=clean(label)
+            if exclude.search(title) or not re.search(r"hilfskr|aushilf|hiwi|studentisch|empfang|buchordnung|verpackung|magazin",title,re.I):
+                continue
+            kind="Student" if re.search(r"studentisch|hiwi",title,re.I) else "Aushilfe"
+            yield job(name,title[:1].upper()+title[1:],urljoin(url,href),"Konrad-Adenauer-Straße 10","70173",kind)
     elif name=="Fun Sport Events":
         for block in re.split(r"<h3\b[^>]*>",body,flags=re.I)[1:]:
             title=clean(block.split("</h3>")[0])
@@ -499,6 +509,51 @@ def decathlon(name,body):
         title=title[:1].upper()+title[1:]
         yield dict(job(name,title,url,"",m[3],kind),city=m[4].replace("-"," ").title())
 
+# Søstrene Grene (Emply): its search page embeds the ten newest vacancies with store address and
+# closing date. Further pages need a POST, so only these ten are read; checks run often enough.
+SOSTRENE={"Søstrene Grene":"https://jobs.sostrenegrene.com/de/stellen-suchen"}
+
+def sostrene(name,body):
+    text=body.replace('\\"','"')
+    if '"shortId"' not in text:
+        raise ValueError("Søstrene Grene job list format changed")
+    pattern=(r'"title":"([^"]*)","titleAsUrl":"([^"]+)"[^{}]*?"deadline":(?:"([^"]*)"|null),'
+             r'"department":"([^"]*)","location":"([^"]*)","shortId":"([a-z0-9]+)"')
+    for title,slug,deadline,store,place,short in re.findall(pattern,text):
+        title=clean(title)
+        parts=[x.strip() for x in place.split(",")]
+        if len(parts)<3 or not re.fullmatch(r"7[0-3]\d{3}",parts[1]) or exclude.search(title):
+            continue
+        kind=("Minijob" if re.search("mini.?job|geringfügig",title,re.I) else
+              "Aushilfe" if re.search("aushilf",title,re.I) else
+              "Teilzeit" if re.search("teilzeit",title,re.I) else None)
+        if kind:
+            item=dict(job(name,title,f"https://jobs.sostrenegrene.com/de/ad/{slug}/{short}",parts[0],parts[1],kind),
+                      city=parts[2])
+            if deadline:
+                item["expires"]=deadline[:10]
+            yield item
+
+# Bauhaus (SuccessFactors): the sitemap links read /job/<Town>-<Title>-<postcode>/<id>/.
+BAUHAUS={"Bauhaus":"https://bewerben.bauhaus.info/sitemap.xml"}
+
+def bauhaus(name,body):
+    if "<urlset" not in body:
+        raise ValueError("Bauhaus sitemap format changed")
+    for url in re.findall(r"<loc>\s*([^<\s]+)\s*</loc>",body):
+        m=re.search(r"/job/(.+)-(7[0-3]\d{3})/\d+/?$",unquote(url))
+        if not m:
+            continue
+        slug=m[1].replace("-"," ")
+        town=AREA_TOWNS.match(slug)
+        if not town or exclude.search(slug) or not role.search(slug):
+            continue
+        title=re.sub(r"\(mwd\)","(m/w/d)",slug[town.end():]).strip()
+        kind=("Minijob" if re.search("mini.?job|geringf",slug,re.I) else
+              "Student" if re.search("student",slug,re.I) else
+              "Aushilfe" if re.search("aushilf",slug,re.I) else "Teilzeit")
+        yield dict(job(name,title,url,"",m[2],kind),city=town[0])
+
 def refresh_family(group,offline,notify=None):
     result=[]
     paused=False
@@ -508,7 +563,7 @@ def refresh_family(group,offline,notify=None):
         status="saved" if offline else "platform paused, saved"
         if not (offline or paused):
             try:
-                parse=personio if name in FEEDS else softgarden if name in SG else sg_feed if name in SGFEEDS else marche if name=="Marché" else nordsee if name in NORDSEE else join_page if name in JOIN else recruitee if name in RECRUITEE else teamtailor if name in TEAMTAILOR else aramark if name in ARAMARK else gepps if name in GEPPS else apetito if name in APETITO else decathlon if name in DECATHLON else parse_page
+                parse=personio if name in FEEDS else softgarden if name in SG else sg_feed if name in SGFEEDS else marche if name=="Marché" else nordsee if name in NORDSEE else join_page if name in JOIN else recruitee if name in RECRUITEE else teamtailor if name in TEAMTAILOR else aramark if name in ARAMARK else gepps if name in GEPPS else apetito if name in APETITO else decathlon if name in DECATHLON else sostrene if name in SOSTRENE else bauhaus if name in BAUHAUS else parse_page
                 rows=list(rsg(name,rows)) if name in RSG else list(parse(name,get(url)))
                 save(path,rows)
                 status="checked"
@@ -523,11 +578,11 @@ def refresh_family(group,offline,notify=None):
 def extra_rows(offline=False,notify=None):
     from agency import refresh_agency
     # softgarden list and feed sites share one pacing lane, so they run one after another.
-    families=[{n:u} for n,u in PAGES.items()]+[{**FEEDS,**GEPPS},{**SG,**SGFEEDS},NORDSEE,JOIN,RECRUITEE,TEAMTAILOR,RSG,ARAMARK,APETITO,DECATHLON]
+    families=[{n:u} for n,u in PAGES.items()]+[{**FEEDS,**GEPPS},{**SG,**SGFEEDS},NORDSEE,JOIN,RECRUITEE,TEAMTAILOR,RSG,ARAMARK,APETITO,DECATHLON,SOSTRENE,BAUHAUS]
     with ThreadPoolExecutor(max_workers=4) as pool:
         agency=pool.submit(refresh_agency,offline,notify)
         rows=[row for result in pool.map(lambda g:refresh_family(g,offline,notify),families) for row in result]
         return rows+agency.result()
 
-allowed_hosts.update(urlsplit(u).hostname for u in {**PAGES,**FEEDS,**SG,**SGFEEDS,**NORDSEE,**JOIN,**RECRUITEE,**TEAMTAILOR,**RSG,**ARAMARK,**GEPPS,**APETITO,**DECATHLON}.values())
+allowed_hosts.update(urlsplit(u).hostname for u in {**PAGES,**FEEDS,**SG,**SGFEEDS,**NORDSEE,**JOIN,**RECRUITEE,**TEAMTAILOR,**RSG,**ARAMARK,**GEPPS,**APETITO,**DECATHLON,**SOSTRENE,**BAUHAUS}.values())
 

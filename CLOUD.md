@@ -17,7 +17,7 @@ To change the schedule, edit the cron line on main. For hourly checks use `'11 *
 
 Cloud checks use the public Hauptbahnhof (A.-Klett-Platz) stop in Stuttgart with a 25-minute allowance at the start and end of the day. The allowance counts toward the 120 minutes each way. The PC uses the more precise local origin. Results may differ. Verify the specific shift with VVS. The cloud runner retrieves the public VVS feed once per week when the Actions cache is available. No private files are included in that cache.
 
-All 40 sources follow the same board access limits as the local project. The dashboard also includes manually selected links. These are excluded from cloud alerts. Failed sources are reported in the run summary. Inspect individual source warnings even when the overall check succeeds.
+All 43 sources follow the same board access limits as the local project. The dashboard also includes manually selected links. These are excluded from cloud alerts. Failed sources are reported in the run summary. Inspect individual source warnings even when the overall check succeeds.
 
 ## Deployment notes
 
