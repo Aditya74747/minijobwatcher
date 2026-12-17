@@ -304,6 +304,18 @@ class LocalTests(unittest.TestCase):
         self.assertEqual([u[-2:] for u,_ in candidates],["e3","e1"])
         self.assertEqual(limit,6)
 
+    def test_stuvus_paid_jobs_without_contact_details(self):
+        from extras import parse_page
+        page=('<h3>Ausschreibungen für bezahlte Stellen bei stuvus</h3><ul><li>Mitarbeiter*in im frei[raum] Café (Minijob), '
+              'Bewerbung an kontakt@example.org</li><li><a href="/x/kopier.pdf">Studentische Hilfskraft kopier[lädle]</a></li></ul></div>')
+        rows=list(parse_page("stuvus",page))
+        self.assertEqual([(r["title"],r["kind"],r["postcode"]) for r in rows],
+                         [("Mitarbeiter*in im frei[raum] Café (Minijob)","Minijob","70569"),
+                          ("Studentische Hilfskraft kopier[lädle]","Student","70569")])
+        self.assertTrue(all("@" not in r["title"] for r in rows))
+        none='<h3>Ausschreibungen für bezahlte Stellen bei stuvus</h3> <p>derzeit keine.</p> </div>'
+        self.assertEqual(list(parse_page("stuvus",none)),[])
+
     def test_thomas_sabo_store_only(self):
         from extras import personio
         item="<position><office>{}</office><schedule>part-time</schedule><name>Stuttgart | Sales Associate (m/w/d)</name><id>7</id></position>"

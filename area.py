@@ -13,7 +13,7 @@ AREAS={
     "70372":("Bad Cannstatt",40),"70374":("Bad Cannstatt",55),"70376":("Bottroper Straße",50),
     "70378":("Neugereut",50),"70435":("Zuffenhausen",45),"70437":("Freiberg",50),
     "70439":("Stammheim",45),"70469":("Feuerbach",45),"70499":("Weilimdorf Löwen-Markt",50),
-    "70563":("Vaihingen",45),"70565":("Dürrlewang",50),"70567":("Möhringen Bf",45),
+    "70563":("Vaihingen",45),"70569":("Universität",45),"70565":("Dürrlewang",50),"70567":("Möhringen Bf",45),
     "70629":("Flughafen/Messe",35),"70619":("Sillenbuch",45),"70597":("Degerloch",45),"70599":("Birkach West",40),
     "70736":("Fellbach",55),"70734":("Fellbach",55),"70806":("Kornwestheim",55),
     "70825":("Korntal",60),"71032":("Böblingen",60),"71034":("Böblingen",60),
@@ -34,6 +34,7 @@ BRANCHES={
     ("70435","Schwieberdinger Straße 62"):("Zuffenhausen",30),
     ("70469","Stuttgarter Straße 9"):("Wilhelm-Geiger-Platz",25),
     ("70437","Adalbert-Stifter-Straße 103"):("Freiberg",30),
+    ("70569","Pfaffenwaldring 5c"):("Universität",20),
 }
 
 def estimate(job,table):

@@ -31,6 +31,12 @@ Reviewed 17 December 2026. Manual sources can show other cities, expired offers 
 | [CinemaxX](https://www.cinemaxx.de/karriere/jobben-im-kino) | Cinema service. Check the Stuttgart venue and available contract types. |
 | [Staatstheater Stuttgart](https://jobs.staatstheater-stuttgart.de/) | Check for front of house, holiday work and casual help. Full-time holiday roles are separate from the dashboard. |
 | [Stellenwerk](https://www.stellenwerk.de/) | Campus jobs. Its robots.txt answered 403 again on 17 December 2026. Manual use only. |
+| [Kleinanzeigen](https://www.kleinanzeigen.de/) | Most private odd jobs (moving, garden, babysitting, helpers). Its terms forbid automated access, so it is not read. Use its own alerts: search Jobs → Mini- & Nebenjobs, location Stuttgart with a radius, then “Suchauftrag speichern” (free account) for e-mail or app alerts. Reply through Kleinanzeigen’s messages. |
+| [markt.de](https://www.markt.de/stuttgart/jobs/) | Readable, but nearly every advert shows the same city postcode instead of a workplace, and most are self-employed sales offers. Check by hand; filter for Aushilfe or Minijob. |
+| [Quoka, Locanto and Reddit r/Stuttgart](https://www.reddit.com/r/Stuttgart/) | Quoka answered with a Cloudflare check (403), Locanto did not connect, and Reddit’s robots.txt disallows all bots. Search them by hand (for example “Nebenjob” on r/Stuttgart). |
+| [Uni Hohenheim and HdM job boards](https://www.uni-hohenheim.de/nebenjob-angebote) | Both use JobTeaser, which needs a university login. Use JobTeaser’s own e-mail alerts with your account. |
+| [nebenan.de, Facebook groups, Jodel and Telegram](https://nebenan.de/) | Login or app only, so not read. Turn on their own notifications for Stuttgart help and job posts. No public Stuttgart job channel was found on Telegram. |
+| [Fitness First](https://www.fitnessfirst.de/karriere/jobs) | Its job list loads only through the web app’s POST request, so it is not read. Filter Standort = Stuttgart by hand. |
 
 ## Sources excluded from automated checks
 
@@ -128,6 +134,7 @@ Reviewed 17 December 2026. Manual sources can show other cities, expired offers 
 | [Søstrene Grene](https://jobs.sostrenegrene.com/de/stellen-suchen) | Shop Aushilfe jobs (Königstraße, Das Gerber, Ludwigsburg) from the ten newest vacancies on its search page, with store address and closing date |
 | [Bauhaus](https://bewerben.bauhaus.info/) | DIY stores in Möhringen and Untertürkheim. One sitemap request; each link names the town, job and postcode |
 | [Action](https://de.action.jobs/) | Discount stores. Its vacancy sitemap names no town, so the newest sales and Minijob pages are opened, six per check, and each page’s address is kept for a week |
+| [stuvus (Uni Stuttgart student union)](https://stuvus.uni-stuttgart.de/offene-stellen/) | Its own paid student jobs (frei[raum] café, kopier[lädle] copy shop, IT help) at Pfaffenwaldring 5c on the Vaihingen campus. Each listed item becomes an alert; contact addresses are left out, apply through the page |
 | [L’Osteria](https://losteria.career.softgarden.de/jobs.feed.json) | Restaurant service, bar and kitchen. One request per check reads its public job feed (jobs.feed.json) with every job's address. Only part-time, Aushilfe or Minijob roles in the 70xxx–73xxx area count |
 | [Bundesagentur für Arbeit](https://www.arbeitsagentur.de/jobsuche/) | Public Jobbörse search API (rest.arbeitsagentur.de, documented as bundesAPI/jobsuche-api), Minijobs and part-time Aushilfe within 20 km, direct employers only (no temp agencies or private recruiters). Odd jobs only: office, medical, trade and other professional roles, roles without a fixed workplace and employers already read from their own boards are dropped. The API host answers robots.txt with 403, which RFC 9309 treats as no published rules; the website itself is never requested. Up to 16 requests per check, 10 s apart |
 | [Pepco](https://pepco.jobs.personio.de/) | Discount store at Milaneo via Personio |

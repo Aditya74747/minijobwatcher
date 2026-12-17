@@ -18,6 +18,8 @@ PAGES = {
     "Marché": "https://jobs.marche-international.com/Jobs",
     # Württembergische Landesbibliothek: postings are PDFs linked from its staff page.
     "WLB": "https://www.wlb-stuttgart.de/ueber-uns/personal",
+    # Student union of Uni Stuttgart: its own paid student jobs (café, copy shop, IT) on campus.
+    "stuvus": "https://stuvus.uni-stuttgart.de/offene-stellen/",
 }
 OFFICES = {
     "FITSEVENELEVEN": ("fitseveneleven", "40 - Club Stuttgart Feuerbach", "Grazer Str. 22", "70469"),
@@ -66,6 +68,23 @@ def parse_page(name,body):
                 continue
             kind="Student" if re.search(r"studentisch|hiwi",title,re.I) else "Aushilfe"
             yield job(name,title[:1].upper()+title[1:],urljoin(url,href),"Konrad-Adenauer-Straße 10","70173",kind)
+    elif name=="stuvus":
+        # Address from the stuvus legal notice (Pfaffenwaldring 5c, checked 17 December 2026).
+        m=re.search(r"bezahlte Stellen bei stuvus\s*</h\d>(.*?)(?:<h\d|</div>)",body,re.S|re.I)
+        if not m:
+            raise ValueError("stuvus page format changed")
+        section=m[1]
+        items=re.findall(r"<li[^>]*>(.*?)</li>",section,re.S) or re.findall(r"<p[^>]*>(.*?)</p>",section,re.S)
+        for item in items:
+            # Never carry contact addresses into alerts; applicants follow the page link.
+            title=re.sub(r"\S+@\S+","",clean(item))
+            title=re.sub(r"[,;.]?\s*(?:Bewerbung|Kontakt|bei Interesse)\b.*$","",title,flags=re.I).strip(" -:,;")
+            if len(title)<6 or re.fullmatch(r"(?:derzeit|aktuell)?\s*keine\.?",title,re.I) or exclude.search(title):
+                continue
+            pdf=re.search(r'href="([^"]+\.pdf)"',item)
+            link=urljoin(url,pdf[1]) if pdf else url+"#"+re.sub(r"[^a-z0-9]+","-",title.lower())[:60]
+            kind="Minijob" if re.search("mini.?job",title,re.I) else "Aushilfe" if re.search("aushilf",title,re.I) else "Student"
+            yield job(name,title[:120],link,"Pfaffenwaldring 5c","70569",kind)
     elif name=="Fun Sport Events":
         for block in re.split(r"<h3\b[^>]*>",body,flags=re.I)[1:]:
             title=clean(block.split("</h3>")[0])
