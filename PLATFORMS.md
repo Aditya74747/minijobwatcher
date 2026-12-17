@@ -8,11 +8,14 @@ Reviewed 17 December 2026. Manual sources can show other cities, expired offers 
 |---|---|
 | [JOBRUF](https://www.jobruf.de/kurzfristige_beschaeftigung-stuttgart.html) | Moving, lifting, garden help, home cleaning and one-day shifts. Use its own job notifications. Its worker terms rule out automatic retrieval. |
 | [JOBRUF worker terms](https://www.jobruf.de/vermittlungsbedingungen.html) | See the personal use rule. The selected dashboard links are manual. |
-| [Zenjob](https://www.zenjob.com/de/jobs/stuttgart/) | Student shifts in catering, stock handling and shops. The public city page lists no shifts, which are only in the app. Review the exact location there. |
+| [Zenjob](https://www.zenjob.com/de/jobs/stuttgart/) | Student shifts in catering, stock handling and shops. The public city page lists no shifts, which are only in the app. Review the exact location there. Its sitemap's four Stuttgart pages (checked 17 December 2026) were expired recruiting adverts without a postcode. |
 | [InStaff](https://www.instaff.jobs/kurzfristige-mini-jobs/stuttgart) | Fairs, promotions, service and event assistants. The page also shows past jobs. Job data reviewed 17 December 2026 gave a town but no postcode or street, so it stays manual. |
 | [jobvalley](https://jobvalley.com/de-de/fuer-bewerber/) | Warehouse, restaurant, service and trade fair shifts. Some adverts describe a regional pool without a workplace. The site rules request met a browser check (HTTP 429), so no automated reader. |
 | [STUDENTpartout](https://www.studentpartout.de/jobs/sp-stuttgart) | Catering, conferences, hotels and event help. Check each assignment address. The job data reviewed gave the agency office rather than the assignment site, so it stays manual. |
 | [Eventteam](https://www.eventteam.de/de/eventjobs/jobs-in-stuttgart) | Musical theatre, cloakroom and ushering. Check whether a concrete shift or a general application is offered. |
+| [L’Osteria](https://stellenportal-losteria.career.softgarden.de/) | Restaurant service, kitchen, bar and Spülkraft, including Stuttgart Kronprinzstraße, Degerloch, Esslingen and Ludwigsburg. The list of 343 jobs does not say which branch each job belongs to, so it is checked by hand. Select the branch filter. |
+| [HOGAPAGE](https://www.hogapage.de/jobs/) | Hospitality job board. Adverts checked had expired and no workplace data. Manual use only. |
+| [Maritim, Aramark (MHP Arena) and Manufactum Brot & Butter](https://www.google.com/search?q=Minijob+Stuttgart+Maritim+OR+Aramark+OR+Manufactum) | Hotel bar, stadium catering and café Minijobs seen in search results 17 December 2026. Not yet checked; look on each employer’s career page. |
 | [Messe Stuttgart](https://www.messe-stuttgart.de/amb/anreise-aufenthalt/anfahrt/mit-dem-nahverkehr/) | Check the venue and entrance for exhibition work. Route estimates use Flughafen/Messe. |
 
 ## Household, care and other work
