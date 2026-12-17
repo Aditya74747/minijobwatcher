@@ -554,6 +554,25 @@ def bauhaus(name,body):
               "Aushilfe" if re.search("aushilf",slug,re.I) else "Teilzeit")
         yield dict(job(name,title,url,"",m[2],kind),city=town[0])
 
+# Action: its vacancy sitemap names no town, so local jobs are found by opening the newest sales
+# job pages, at most six per check; each page's address is kept for a week.
+ACTION={"Action":"https://de.action.jobs/sitemap-vacancies.xml"}
+
+def action(name,body):
+    if "<urlset" not in body:
+        raise ValueError("Action sitemap format changed")
+    items=re.findall(r"<loc>\s*([^<\s]+)\s*</loc>\s*(?:<lastmod>\s*([^<\s]+)\s*</lastmod>)?",body)
+    jobs=[]
+    for url,modified in items:
+        slug=url.rsplit("/",1)[-1]
+        if not re.match(r"(?:minijob-)?verkaufer|aushilf|minijob",slug) or exclude.search(slug.replace("-"," ")):
+            continue
+        jobs.append((modified,url,re.sub(r"-e\d+$","",slug)))
+    jobs.sort(reverse=True)
+    candidates=[(url,slug.replace("-mwd"," (m/w/d)").replace("-"," ").replace("verkaufer","Verkäufer").capitalize())
+                for _,url,slug in jobs]
+    yield from cached_details(name,"de.action.jobs",candidates,limit=6)
+
 def refresh_family(group,offline,notify=None):
     result=[]
     paused=False
@@ -563,7 +582,7 @@ def refresh_family(group,offline,notify=None):
         status="saved" if offline else "platform paused, saved"
         if not (offline or paused):
             try:
-                parse=personio if name in FEEDS else softgarden if name in SG else sg_feed if name in SGFEEDS else marche if name=="Marché" else nordsee if name in NORDSEE else join_page if name in JOIN else recruitee if name in RECRUITEE else teamtailor if name in TEAMTAILOR else aramark if name in ARAMARK else gepps if name in GEPPS else apetito if name in APETITO else decathlon if name in DECATHLON else sostrene if name in SOSTRENE else bauhaus if name in BAUHAUS else parse_page
+                parse=personio if name in FEEDS else softgarden if name in SG else sg_feed if name in SGFEEDS else marche if name=="Marché" else nordsee if name in NORDSEE else join_page if name in JOIN else recruitee if name in RECRUITEE else teamtailor if name in TEAMTAILOR else aramark if name in ARAMARK else gepps if name in GEPPS else apetito if name in APETITO else decathlon if name in DECATHLON else sostrene if name in SOSTRENE else bauhaus if name in BAUHAUS else action if name in ACTION else parse_page
                 rows=list(rsg(name,rows)) if name in RSG else list(parse(name,get(url)))
                 save(path,rows)
                 status="checked"
@@ -578,11 +597,11 @@ def refresh_family(group,offline,notify=None):
 def extra_rows(offline=False,notify=None):
     from agency import refresh_agency
     # softgarden list and feed sites share one pacing lane, so they run one after another.
-    families=[{n:u} for n,u in PAGES.items()]+[{**FEEDS,**GEPPS},{**SG,**SGFEEDS},NORDSEE,JOIN,RECRUITEE,TEAMTAILOR,RSG,ARAMARK,APETITO,DECATHLON,SOSTRENE,BAUHAUS]
+    families=[{n:u} for n,u in PAGES.items()]+[{**FEEDS,**GEPPS},{**SG,**SGFEEDS},NORDSEE,JOIN,RECRUITEE,TEAMTAILOR,RSG,ARAMARK,APETITO,DECATHLON,SOSTRENE,BAUHAUS,ACTION]
     with ThreadPoolExecutor(max_workers=4) as pool:
         agency=pool.submit(refresh_agency,offline,notify)
         rows=[row for result in pool.map(lambda g:refresh_family(g,offline,notify),families) for row in result]
         return rows+agency.result()
 
-allowed_hosts.update(urlsplit(u).hostname for u in {**PAGES,**FEEDS,**SG,**SGFEEDS,**NORDSEE,**JOIN,**RECRUITEE,**TEAMTAILOR,**RSG,**ARAMARK,**GEPPS,**APETITO,**DECATHLON,**SOSTRENE,**BAUHAUS}.values())
+allowed_hosts.update(urlsplit(u).hostname for u in {**PAGES,**FEEDS,**SG,**SGFEEDS,**NORDSEE,**JOIN,**RECRUITEE,**TEAMTAILOR,**RSG,**ARAMARK,**GEPPS,**APETITO,**DECATHLON,**SOSTRENE,**BAUHAUS,**ACTION}.values())
 

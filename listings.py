@@ -16,7 +16,8 @@ def match(pattern, body):
 def posting(body):
     for raw in re.findall(r'<script[^>]*application/ld\+json[^>]*>(.*?)</script>',body,re.I|re.S):
         try:
-            data=json.loads(raw)
+            # raw_decode tolerates trailing junk after the object (Action's pages).
+            data=json.JSONDecoder().raw_decode(raw.strip())[0]
         except ValueError:
             continue
         for part in (data if isinstance(data,list) else [data]):

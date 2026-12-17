@@ -55,7 +55,8 @@ Open items from 17 December 2026. Tick or remove each one when done. Keep the re
 - [x] New sources 17 December 2026: RSG Group, 60 Seconds to Napoli, Westwing, McPaper, Hans im Glück and Five Guys.
 - [x] Added 17 December 2026: Decathlon, Rossmann, apetito catering, Aramark and Gepp's Food.
 - [x] Added 17 December 2026 (second round): Württembergische Landesbibliothek, Søstrene Grene and Bauhaus. Müller and Hochschule Esslingen refused (recorded).
-- [ ] Optional: Action (sitemap of 835 jobs without towns; would need detail pages by newest lastmod), C&A job pages (town in slug, no list found), Hornbach (JobShop API not identified), Edeka Südwest, Expert, Hellweg, INJOY, Fitness First, Holmes Place, SportScheck.
+- [x] Action added (six newest sales pages per check).
+- [ ] Optional: C&A job pages (town in slug, no list found), Hornbach (JobShop API not identified), Edeka Südwest, Expert, Hellweg, INJOY, Fitness First, Holmes Place, SportScheck.
 - [ ] **Paper & Tea** (Personio `paperandtea`): add an office entry when a Stuttgart office appears.
 - [ ] Aramark and Block House failed TLS on 17 December 2026. Retry once, at most, after 24 December 2026.
 - [ ] Review the Agency filters (`PROFESSIONAL`, `MOBILE`, `OWN_BOARDS` in `agency.py`) when the owner reports a wrong or missing alert. Only for odd jobs: café, shop, kitchen, cleaning, helper and event work.

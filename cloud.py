@@ -175,7 +175,7 @@ def summary_line(note):
     if not warning(note):
         status = "checked"
     elif "paused" in note:
-        status = "paused after a refusal"
+        status = "paused after a refusal or error"
     elif "stopped:" in note:
         status = "stopped early, error or refusal"
     else:

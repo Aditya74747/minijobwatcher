@@ -292,6 +292,18 @@ class LocalTests(unittest.TestCase):
              ["Stuttgart-Möhringen-Werkstudent-Studentische-Aushilfe-(mwd)-70565","Stuttgart-Möhringen-Praktikant-(mwd)-70565"])+"</urlset>"
         self.assertEqual([(r["postcode"],r["kind"]) for r in bauhaus("Bauhaus",sm)],[("70565","Student")])
 
+    def test_action_newest_sales_jobs_and_trailing_json(self):
+        import extras
+        from listings import posting
+        self.assertEqual(posting('<script type="application/ld+json">{"@type":"JobPosting","title":"x"},</script>')["title"],"x")
+        sm=("<urlset><url><loc>https://de.action.jobs/stellenangebote/verkaufer-mwd-e1</loc><lastmod>2026-11-01</lastmod></url>"
+            "<url><loc>https://de.action.jobs/stellenangebote/filialleiter-mwd-e2</loc><lastmod>2026-12-01</lastmod></url>"
+            "<url><loc>https://de.action.jobs/stellenangebote/minijob-verkauf-mwd-e3</loc><lastmod>2026-12-10</lastmod></url></urlset>")
+        with patch.object(extras,"cached_details",side_effect=lambda n,h,c,limit=3: iter([(c,limit)])):
+            (candidates,limit),=extras.action("Action",sm)
+        self.assertEqual([u[-2:] for u,_ in candidates],["e3","e1"])
+        self.assertEqual(limit,6)
+
     def test_thomas_sabo_store_only(self):
         from extras import personio
         item="<position><office>{}</office><schedule>part-time</schedule><name>Stuttgart | Sales Associate (m/w/d)</name><id>7</id></position>"
