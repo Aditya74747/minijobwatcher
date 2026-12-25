@@ -23,8 +23,16 @@ GAP = 10
 MAX_PAGES = 8
 BASE = {"wo": "Stuttgart", "umkreis": 20, "angebotsart": 1,
         "zeitarbeit": "false", "pav": "false", "size": 100}
-# Minijobs of every sector, and part-time jobs that call themselves Aushilfe.
-QUERIES = [{"arbeitszeit": "mj"}, {"arbeitszeit": "tz", "was": "Aushilfe"}]
+# Minijobs of every sector, then part-time odd jobs by word. Sales has hundreds of old chain
+# postings, so only the last two weeks are read. The words match few enough jobs for one page.
+WORDS = ("Servicekraft", "Kellner", "Barista", "Küchenhilfe", "Reinigungskraft", "Lagerhelfer", "Kassierer")
+QUERIES = ([{"arbeitszeit": "mj"}, {"arbeitszeit": "tz", "was": "Aushilfe"}]
+           + [{"arbeitszeit": "tz", "was": word, "pages": 1} for word in WORDS]
+           + [{"arbeitszeit": "tz", "was": "Verkäufer", "veroeffentlichtseit": 14, "pages": 1}])
+# Part-time odd jobs whose title does not repeat the contract; the API's own fields confirm it.
+ODD = re.compile(r"service|kellner|bedienung|barista|theke|küchenhilf|küchenkraft|spül|verkäuf|verkauf|kass"
+                 r"|reinigung|lager|kommission|warenverr|helfer|gastro|garderobe|einlass", re.I)
+SKILLED = re.compile(r"\bkoch\b|köchin|verantwortung|schichtführ|chef|disponent|kundenservice|servicetechnik", re.I)
 # Employers already read from their own boards, so one job does not alert twice.
 OWN_BOARDS = re.compile(r"lidl|rewe|penny|aldi|kaufland|studyheads|thomas sabo|pepco|only stores|bestseller"
                         r"|puls|schülerhilfe|fitseveneleven|inboundbuzz|jugendherberge|weidemann|chicco"
@@ -39,7 +47,7 @@ PROFESSIONAL = re.compile(r"sachbearbeit|dozent|lehrkraft|lehrer|assistenz|sekre
                           r"|jurist|anwalt|rechts|notar|kaufm|kauffrau|bürokraft|büromitarbeit|büroassist|im büro|verwaltung|empfang.*praxis"
                           r"|projekt|controll|personalabteilung|personalwesen|recruit|marketing|redakt|grafik|architekt|techniker"
                           r"|elektrik|mechatron|monteur|fliesen|maler|tischler|schreiner|friseur"
-                          r"|kosmetik|masseu|erzieh|sozialpäd|psycholog|dolmetsch|übersetz|fahrlehrer", re.I)
+                          r"|kosmetik|masseu|erzieh|sozialpäd|psycholog|accounting|mediengestalt|\bzmp\b|\bzfa\b|prophylaxe|finanzberat|vorarbeiter|dolmetsch|übersetz|fahrlehrer", re.I)
 CLEANING_FIRM = re.compile(r"gebäudereinigung|gebaeudereinigung|gebäudeservice|gebäudedienste|facility", re.I)
 
 
@@ -86,7 +94,9 @@ def to_job(item):
     if exclude.search(title) or MOBILE.search(title) or PROFESSIONAL.search(title) or OWN_BOARDS.search(employer) or CLEANING_FIRM.search(employer):
         return None
     minijob = bool(item.get("istGeringfuegigeBeschaeftigung"))
-    if not minijob and not role.search(title):
+    part_time = any(v is True for k, v in item.items() if k.startswith("arbeitszeitTeilzeit"))
+    full_time_only = "vollzeit" in title.lower() and "teil" not in title.lower()
+    if not minijob and (full_time_only or SKILLED.search(title) or not (role.search(title) or part_time and ODD.search(title))):
         return None
     kind = ("Minijob" if minijob else "Student" if re.search("student", title, re.I)
             else "Aushilfe" if re.search("aushilf", title, re.I) else "Teilzeit")
@@ -104,7 +114,8 @@ def to_job(item):
 def search():
     jobs = {}
     for query in QUERIES:
-        for page in range(1, MAX_PAGES + 1):
+        query = dict(query)
+        for page in range(1, query.pop("pages", MAX_PAGES) + 1):
             data = fetch(dict(BASE, **query, page=page))
             items = data.get("ergebnisliste") or data.get("stellenangebote") or []
             for item in items:

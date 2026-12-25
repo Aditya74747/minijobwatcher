@@ -91,11 +91,23 @@ class LocalTests(unittest.TestCase):
         self.assertIsNone(to_job(item(title="Buchhalter Teilzeit",minijob=False)))
         self.assertEqual(to_job(item(title="Aushilfe Service (m/w/d)",minijob=False))["kind"],"Aushilfe")
         # Odd jobs only: professional roles are dropped, café, shop and cleaning work stays.
-        for title in ["Sachbearbeitung (m/w/d)","MFA (w/m/d) auf Minijob-Basis","Webentwickler TYPO3 (m/w/d)"]:
+        for title in ["Sachbearbeitung (m/w/d)","MFA (w/m/d) auf Minijob-Basis","Webentwickler TYPO3 (m/w/d)","Accounting Specialist (m/w/d)",
+                      "ZMP für Prophylaxe - MiniJob","Quereinsteiger (m/w/d) in der Finanzberatung"]:
             self.assertIsNone(to_job(item(title=title)),title)
         for title in ["Büroreinigung Minijob","Spüler (m/w/d) auf Minijob-Basis","Warenverräumung / Regalpflege Minijob",
                       "Verkaufsberater (m/w/d) als Aushilfe","Barista Minijob 15 € Stundenlohn"]:
             self.assertIsNotNone(to_job(item(title=title)),title)
+
+    def test_agency_part_time_from_api_fields(self):
+        from agency import to_job
+        def item(title,part=True):
+            return {"stellenangebotsTitel":title,"firma":"NewPolitan","referenznummer":"1","arbeitszeitTeilzeitAbend":part,
+                    "arbeitszeitVollzeit":True,"stellenlokationen":[{"adresse":{"plz":"70173","ort":"Stuttgart"}}]}
+        self.assertEqual(to_job(item("Küchenhilfe (m/w/d)"))["kind"],"Teilzeit")
+        self.assertEqual(to_job(item("Servicekraft gesucht!"))["kind"],"Teilzeit")
+        self.assertIsNone(to_job(item("Küchenhilfe (m/w/d)",part=False)))
+        for title in ("Koch (m/w/d) in Teilzeit","Verkäufer mit Filialverantwortung (m/w/d)","Mitarbeiter Kundenservice","Servicekraft in Vollzeit"):
+            self.assertIsNone(to_job(item(title)),title)
 
     def test_agency_one_job_under_two_numbers_alerts_once(self):
         from agency import unique
