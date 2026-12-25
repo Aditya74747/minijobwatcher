@@ -316,6 +316,19 @@ class LocalTests(unittest.TestCase):
         none='<h3>Ausschreibungen für bezahlte Stellen bei stuvus</h3> <p>derzeit keine.</p> </div>'
         self.assertEqual(list(parse_page("stuvus",none)),[])
 
+    def test_sample_days_skip_public_holidays(self):
+        from transit import dates,holidays
+        from datetime import date
+        self.assertEqual(dates(date(2026,12,23)),["20261224","20261228","20261229","20261230","20261231"])
+        self.assertEqual(dates(date(2026,12,30))[:3],["20261231","20270104","20270105"])
+        self.assertTrue({date(2027,3,26),date(2027,3,29),date(2027,5,6),date(2027,5,17),date(2027,5,27)}<=holidays(2027))
+
+    def test_town_with_region_and_new_postcodes(self):
+        table=dict(origin=(48.784,9.182),stops={"x":["Ludwigsburg",[],50,53,[],[]]})
+        self.assertEqual(estimate(dict(postcode="71638",city="Ludwigsburg, Württemberg"),table)["minutes"],108)
+        self.assertEqual(estimate(dict(postcode="71636",city="Ludwigsburg"),table)["minutes"],113)
+        self.assertIsNone(estimate(dict(postcode="71638",city="Berlin, Ludwigsburg"),table))
+
     def test_thomas_sabo_store_only(self):
         from extras import personio
         item="<position><office>{}</office><schedule>part-time</schedule><name>Stuttgart | Sales Associate (m/w/d)</name><id>7</id></position>"

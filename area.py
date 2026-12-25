@@ -19,11 +19,20 @@ AREAS={
     "70825":("Korntal",60),"71032":("Böblingen",60),"71034":("Böblingen",60),
     "71634":("Ludwigsburg",55),"71638":("Ludwigsburg",55),
     "73728":("Esslingen (N)",45),"73734":("Esslingen (N)",60),
+    "73730":("Esslingen (N)",60),"73732":("Esslingen (N)",60),"73733":("Esslingen (N)",60),
+    "71636":("Ludwigsburg",60),"71640":("Ludwigsburg",60),"71679":("Asperg",55),
+    "71229":("Leonberg",55),"71254":("Ditzingen",55),"70839":("Gerlingen",55),
+    "71332":("Waiblingen",55),"71334":("Waiblingen",60),"71394":("Rommelshausen",55),
+    "71384":("Endersbach",60),"71686":("Neckargröningen Remseck",60),
+    "70771":("Leinfelden",55),"73760":("Nellingen Ostfildern",60),"73207":("Plochingen",50),
 }
 OUTSIDE={
     "70736":"Fellbach","70734":"Fellbach","70806":"Kornwestheim","70825":"Korntal-Münchingen",
     "71032":"Böblingen","71034":"Böblingen","71634":"Ludwigsburg","71638":"Ludwigsburg",
-    "73728":"Esslingen","73734":"Esslingen"
+    "73728":"Esslingen","73734":"Esslingen","73730":"Esslingen","73732":"Esslingen","73733":"Esslingen",
+    "71636":"Ludwigsburg","71640":"Ludwigsburg","71679":"Asperg","71229":"Leonberg","71254":"Ditzingen",
+    "70839":"Gerlingen","71332":"Waiblingen","71334":"Waiblingen","71394":"Kernen","71384":"Weinstadt",
+    "71686":"Remseck","70771":"Leinfelden-Echterdingen","73760":"Ostfildern","73207":"Plochingen"
 }
 BRANCHES={
     ("70173","Mailänder Platz 7"):("Budapester Platz",12),
@@ -66,7 +75,8 @@ def estimate(job,table):
                 offer(name,out,back,[lines,reverse],walking(metres),"Coordinates")
     else:
         pc=job.get("postcode","")
-        town=job.get("city","").casefold()
+        # The Bundesagentur adds a region, as in "Ludwigsburg, Württemberg".
+        town=job.get("city","").split(",")[0].strip().casefold()
         expected=OUTSIDE.get(pc,"Stuttgart").casefold()
         if pc not in AREAS or not (town==expected or town.startswith((expected+" ",expected+"-"))):
             return None

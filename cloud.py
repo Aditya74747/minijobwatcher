@@ -115,9 +115,13 @@ def routes():
         raise RuntimeError("Missing public VVS GTFS archive.")
     with zipfile.ZipFile(ARCHIVE) as archive:
         rows = csv.DictReader(io.TextIOWrapper(archive.open("stops.txt"), encoding="utf-8-sig"))
-        # mapped_walk(1450) gives 25 minutes including its fixed allowance.
-        access = {r["stop_id"]: 1450 for r in rows if r["stop_name"] == "Hauptbahnhof (A.-Klett-Platz)"}
-    if not access:
+        # mapped_walk(1450) gives 25 minutes including its fixed allowance. The route scan only
+        # changes platforms after a ride, so the S-Bahn level needs its own entry: 28 minutes,
+        # which adds the three-minute transfer. Without it no S-Bahn town is reachable.
+        walks = {"Hauptbahnhof (A.-Klett-Platz)": 1450, "Stuttgart Hauptbahnhof (tief)": 1650}
+        names = {r["stop_id"]: r["stop_name"] for r in rows}
+        access = {i: walks[name] for i, name in names.items() if name in walks}
+    if {names[i] for i in access} != set(walks):
         raise ValueError("Stuttgart central station missing from public VVS data")
     data = build(date.today(), {"platform_metres": access, "origin": CITY})
     return dict(data, origin=[*CITY, "Stuttgart"])

@@ -28,9 +28,20 @@ def mapped_walk(m):
 def clock(s):
     return int(s[:-6])*3600+int(s[-5:-3])*60+int(s[-2:])
 
+def holidays(year):
+    """Public holidays in Baden-Württemberg. They run a Sunday timetable."""
+    a,b,c=year%19,year//100,year%100
+    h=(19*a+b-b//4-(b-(b+8)//25+1)//3+15)%30
+    k=(32+2*(b%4)+2*(c//4)-h-c%4)%7
+    m=(a+11*h+22*k)//451
+    n=h+k-7*m+114
+    easter=date(year,n//31,n%31+1)
+    fixed=[(1,1),(1,6),(5,1),(10,3),(11,1),(12,25),(12,26)]
+    return {date(year,*d) for d in fixed}|{easter+timedelta(days=d) for d in (-2,1,39,50,60)}
+
 def dates(now):
-    return [(now+timedelta(days=i)).strftime("%Y%m%d") for i in range(1,9)
-            if (now+timedelta(days=i)).weekday()<5][:5]
+    days=(now+timedelta(days=i) for i in range(1,20))
+    return [d.strftime("%Y%m%d") for d in days if d.weekday()<5 and d not in holidays(d.year)][:5]
 
 def scan(edges,mask,initial,transfers):
     ready=dict(initial)

@@ -72,6 +72,15 @@ class CloudTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 save_state(dict(old, seen=["a", "b"]), saved, old, key)
 
+    def test_cloud_start_reaches_sbahn_towns(self):
+        from cloud import routes
+        best = {}
+        for stop in routes()["stops"].values():
+            best[stop[0]] = min(best.get(stop[0], 999), max(stop[2], stop[3]))
+        for town in ("Bad Cannstatt", "Feuerbach", "Vaihingen", "Fellbach", "Ludwigsburg",
+                     "Esslingen (N)", "Kornwestheim", "Leonberg", "Waiblingen"):
+            self.assertLess(best.get(town, 999), 70, town)
+
     def test_encrypted_state(self):
         from cryptography.exceptions import InvalidTag
         key = bytes(range(32))
